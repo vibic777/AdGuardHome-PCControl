@@ -34,6 +34,8 @@
 /querylog.json*
 /snapcraft_login
 /test-reports/
+/.tmp_go_build_cache/
+/src/AdGuardHome-v1.0.3/.tmp_go_build_cache/
 AdGuardHome
 AdGuardHome.exe
 AdGuardHome.yaml*

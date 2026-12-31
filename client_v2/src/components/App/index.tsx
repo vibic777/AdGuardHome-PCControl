@@ -19,6 +19,7 @@ import { Dashboard } from 'panel/components/Dashboard';
 import { Dhcp } from 'panel/components/Dhcp';
 import { LeasesPage } from 'panel/components/Dhcp/LeasesPage';
 import { QueryLog } from 'panel/components/QueryLog';
+import { PCControl } from 'panel/components/PCControl';
 import { Toasts } from 'panel/components/Toasts';
 import { THEMES } from '../../helpers/constants';
 import { getTheme, setHtmlLangAttr, setUITheme } from '../../helpers/helpers';
@@ -217,6 +218,7 @@ const App = () => {
             <Route path={Paths.DhcpLeases} component={LeasesPage} />
             <Route path={Paths.Guide} component={SetupGuideRoute} />
             <Route path={Paths.Logs} component={QueryLog} />
+            <Route path={Paths.PCControl} component={PCControl} />
             <Route path={Paths.InactivitySchedule} component={InactivityScheduleRoute} />
             <Route path={Paths.BlockedServices} component={BlockedServicesRoute} />
             <Route path={Paths.ClientsSchedule} component={ClientScheduleRoute} />

@@ -11,6 +11,7 @@ export interface DNSConfig {
     upstream_dns?: string[];
     /** List of fallback DNS servers used when upstream DNS servers are not responding.  Empty value will clear the list.  Comments are allowed, a comment line starts with a `#` symbol. */
     fallback_dns?: string[];
+    /** Path to a file containing upstream DNS servers.  The file is read only when the DNS server is (re)configured and is not watched for changes.  Its contents take precedence over `upstream_dns`.  Empty lines and lines starting with `#` are ignored.  The file contents are validated on `POST /control/dns_config`. */
     upstream_dns_file?: string;
     protection_enabled?: boolean;
     ratelimit?: number;

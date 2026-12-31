@@ -9,7 +9,7 @@ import s from './ConfigDialog.module.pcss';
 
 type Props = {
     open: boolean;
-    title: string;
+    title: string | JSX.Element;
     onClose: () => void;
     onSubmit: () => void;
     processing?: boolean;

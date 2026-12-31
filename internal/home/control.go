@@ -12,6 +12,7 @@ import (
 	"github.com/AdguardTeam/AdGuardHome/internal/aghhttp"
 	"github.com/AdguardTeam/AdGuardHome/internal/aghnet"
 	"github.com/AdguardTeam/AdGuardHome/internal/aghtls"
+	"github.com/AdguardTeam/AdGuardHome/internal/pccontrol"
 	"github.com/AdguardTeam/AdGuardHome/internal/version"
 	"github.com/AdguardTeam/golibs/httphdr"
 	"github.com/AdguardTeam/golibs/netutil"
@@ -193,6 +194,9 @@ func (web *webAPI) registerControlHandlers() {
 	web.httpReg.Register(http.MethodGet, "/control/profile", web.handleGetProfile)
 	web.httpReg.Register(http.MethodPut, "/control/profile/update", web.handlePutProfile)
 
+	web.httpReg.Register(http.MethodGet, "/control/users/list", web.handleGetUsersList)
+	web.httpReg.Register(http.MethodPut, "/control/users/password", web.handlePutUserPassword)
+
 	mobileConfHandler := newMobileConfigHandler(&mobileConfigHandlerConfig{
 		logger: web.baseLogger,
 	})
@@ -206,6 +210,21 @@ func (web *webAPI) registerControlHandlers() {
 		"/apple/dot.mobileconfig",
 		web.postInstallHandler(http.HandlerFunc(mobileConfHandler.handleMobileConfigDoT)),
 	)
+
+	if web.conf.pcControl != nil {
+		pcHandler := pccontrol.NewHTTPHandler(
+			web.conf.pcControl,
+			web.baseLogger.With("module", "pccontrol"),
+			func(r *http.Request) (actor string) {
+				if u, ok := webUserFromContext(r.Context()); ok {
+					return string(u.Login)
+				}
+
+				return "unknown"
+			},
+		)
+		pcHandler.Register(web.httpReg)
+	}
 
 	web.registerAuthHandlers()
 }

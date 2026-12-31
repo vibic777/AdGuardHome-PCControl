@@ -352,29 +352,49 @@ type authMiddlewareDefaultConfig struct {
 
 	// users contains web user information.  It must not be nil.
 	users aghuser.DB
+
+	// windowsAuthEnabled indicates that authentication is required even when
+	// the legacy user database is empty.
+	windowsAuthEnabled bool
+
+	// windowsAuthEnabledFunc optionally returns live Windows-backed
+	// authentication enablement state.
+	windowsAuthEnabledFunc func() bool
 }
 
 // authMiddlewareDefault is the default authentication middleware.  It searches
 // for a web client using an authentication cookie or basic auth credentials and
 // passes it with the context.
 type authMiddlewareDefault struct {
-	logger         *slog.Logger
-	rateLimiter    loginRateLimiter
-	trustedProxies netutil.SubnetSet
-	sessions       aghuser.SessionStorage
-	users          aghuser.DB
+	logger                 *slog.Logger
+	rateLimiter            loginRateLimiter
+	trustedProxies         netutil.SubnetSet
+	sessions               aghuser.SessionStorage
+	users                  aghuser.DB
+	windowsAuthEnabled     bool
+	windowsAuthEnabledFunc func() bool
 }
 
 // newAuthMiddlewareDefault returns the new properly initialized
 // *authMiddlewareDefault.
 func newAuthMiddlewareDefault(c *authMiddlewareDefaultConfig) (mw *authMiddlewareDefault) {
 	return &authMiddlewareDefault{
-		logger:         c.logger,
-		rateLimiter:    c.rateLimiter,
-		trustedProxies: c.trustedProxies,
-		sessions:       c.sessions,
-		users:          c.users,
+		logger:                 c.logger,
+		rateLimiter:            c.rateLimiter,
+		trustedProxies:         c.trustedProxies,
+		sessions:               c.sessions,
+		users:                  c.users,
+		windowsAuthEnabled:     c.windowsAuthEnabled,
+		windowsAuthEnabledFunc: c.windowsAuthEnabledFunc,
 	}
+}
+
+func (mw *authMiddlewareDefault) isWindowsAuthEnabled() (ok bool) {
+	if mw.windowsAuthEnabledFunc != nil {
+		return mw.windowsAuthEnabledFunc()
+	}
+
+	return mw.windowsAuthEnabled
 }
 
 // type check
@@ -462,6 +482,10 @@ func (mw *authMiddlewareDefault) handlePublicAccess(
 // needsAuthentication returns true if there are stored web users and requests
 // should be authenticated first.
 func (mw *authMiddlewareDefault) needsAuthentication(ctx context.Context) (ok bool) {
+	if mw.isWindowsAuthEnabled() {
+		return true
+	}
+
 	users, err := mw.users.All(ctx)
 	if err != nil {
 		// Should not happen.

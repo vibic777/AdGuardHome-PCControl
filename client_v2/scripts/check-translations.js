@@ -14,6 +14,8 @@ import {
     listSourceFiles,
     loadLocaleMessages,
     loadTwoskyLocales,
+    validateLocaleText,
+    validateSourceText,
     validatePlurals,
 } from './translation-audit.js';
 
@@ -63,7 +65,20 @@ export const runTranslationAudit = async ({
         const pluralErrors = await validatePlurals(localesDir, supportedLocales, pluralKeys);
         write(`${formatPluralReport(pluralErrors)}\n`);
 
-        return 0;
+        const servicesLocalesDir = path.join(srcDir, '__locales-services');
+        const textIssues = [
+            ...await validateLocaleText(localesDir),
+            ...await validateLocaleText(servicesLocalesDir),
+            ...await validateSourceText(srcDir),
+        ];
+        if (textIssues.length === 0) {
+            write('Locale text encoding: all visible text checks passed\n');
+        } else {
+            write('Locale text encoding issues:\n');
+            textIssues.forEach(({ file, issue, key }) => write(`- ${file}:${key}: ${issue}\n`));
+        }
+
+        return pluralErrors.length === 0 && textIssues.length === 0 ? 0 : 1;
     } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
 

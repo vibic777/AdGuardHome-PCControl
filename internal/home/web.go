@@ -20,6 +20,7 @@ import (
 	"github.com/AdguardTeam/AdGuardHome/internal/aghnet"
 	"github.com/AdguardTeam/AdGuardHome/internal/aghtls"
 	"github.com/AdguardTeam/AdGuardHome/internal/configmgr"
+	"github.com/AdguardTeam/AdGuardHome/internal/pccontrol"
 	"github.com/AdguardTeam/AdGuardHome/internal/updater"
 	"github.com/AdguardTeam/golibs/errors"
 	"github.com/AdguardTeam/golibs/logutil/slogutil"
@@ -126,6 +127,9 @@ type webAPIConfig struct {
 
 	// serveHTTP3, if true, tells AdGuard Home to start HTTP3 server.
 	serveHTTP3 bool
+
+	// pcControl is the optional PC Control service. It may be nil.
+	pcControl *pccontrol.Service
 }
 
 // httpsServer contains the data for the HTTPS server.
@@ -461,6 +465,10 @@ func (web *webAPI) close(ctx context.Context) {
 	shutdownSrv(ctx, web.logger, web.httpsServer.server)
 	shutdownSrv3(ctx, web.logger, web.httpsServer.server3)
 	shutdownSrv(ctx, web.logger, web.httpServer)
+
+	if web.conf.pcControl != nil {
+		web.conf.pcControl.Close(ctx)
+	}
 
 	if web.auth != nil {
 		web.auth.close(ctx)

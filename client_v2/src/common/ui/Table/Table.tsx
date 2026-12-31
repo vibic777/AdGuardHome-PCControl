@@ -39,6 +39,7 @@ export interface TableProps<T = any> {
     emptyTable?: JSX.Element;
     loading?: boolean;
     class?: string;
+    horizontalScroll?: boolean;
     pagination?: boolean;
     pageSize?: number;
     onPageSizeChange?: (size: number) => void;
@@ -239,6 +240,7 @@ export const Table = <T extends Record<string, any>>(props: TableProps<T>) => {
                     <div
                         class={cn(s.table, props.class, {
                             [s.tableWithPagination]: showPagination(),
+                            [s.tableHorizontal]: props.horizontalScroll,
                         })}
                     >
                         <div class={cn(s.tableHeader, props.tableHeaderClass)} style={tableStyle()}>

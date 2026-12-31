@@ -219,6 +219,72 @@ export const loadLocaleMessages = async (localePath) => {
     return JSON.parse(fileContents);
 };
 
+/**
+ * Finds visible signs of text damaged by a shell/codepage conversion in locale values.
+ * The checks are deliberately limited to strong indicators to avoid flagging valid punctuation.
+ * @param {string} localesDir
+ * @returns {Promise<Array<{file: string, key: string, issue: string}>>}
+ */
+export const validateLocaleText = async (localesDir) => {
+    const checks = [
+        { pattern: /\?{2,}/u, issue: 'consecutive question marks' },
+        { pattern: /\uFFFD/u, issue: 'Unicode replacement character' },
+        { pattern: /\u0432\u0402|\u0420[\u0400-\u04FF][\u0420\u0421][\u0400-\u04FF]/u, issue: 'likely mojibake' },
+    ];
+    const files = (await fs.readdir(localesDir)).filter((name) => name.endsWith('.json')).sort();
+    const issues = [];
+
+    const visit = (value, key, file) => {
+        if (typeof value === 'string') {
+            for (const check of checks) {
+                if (check.pattern.test(value)) {
+                    issues.push({ file, issue: check.issue, key });
+                }
+            }
+            return;
+        }
+
+        if (Array.isArray(value)) {
+            value.forEach((item, index) => visit(item, `${key}[${index}]`, file));
+            return;
+        }
+
+        if (value && typeof value === 'object') {
+            Object.entries(value).forEach(([childKey, childValue]) =>
+                visit(childValue, key ? `${key}.${childKey}` : childKey, file));
+        }
+    };
+
+    for (const file of files) {
+        const messages = JSON.parse(await fs.readFile(path.join(localesDir, file), 'utf8'));
+        visit(messages, '', file);
+    }
+
+    return issues;
+};
+
+/**
+ * Checks TS/TSX source strings and comments for strong UTF-8 mojibake markers.
+ * @param {string} sourceDir
+ * @returns {Promise<Array<{file: string, key: string, issue: string}>>}
+ */
+export const validateSourceText = async (sourceDir) => {
+    const marker = /\uFFFD|\u0432\u0402|\u0420[\u0400-\u04FF]\u0420|\u0420[\u0400-\u04FF]\u0421[\u0400-\u04FF]/u;
+    const files = await listSourceFiles(sourceDir);
+    const issues = [];
+
+    for (const file of files) {
+        const lines = (await fs.readFile(file, 'utf8')).split(/\r?\n/u);
+        lines.forEach((line, index) => {
+            if (marker.test(line)) {
+                issues.push({ file, issue: 'likely mojibake in source text', key: `line ${index + 1}` });
+            }
+        });
+    }
+
+    return issues;
+};
+
 export const listSourceFiles = async (directory) => {
     const entries = await fs.readdir(directory, { withFileTypes: true });
     const files = await Promise.all(

@@ -177,3 +177,37 @@
     height: 48px;
     color: var(--default-product-icon);
 }
+
+.tableHorizontal {
+    min-width: 780px;
+    gap: 0;
+
+    .tableHeader {
+        display: grid;
+        grid-template-columns: var(--table-columns);
+        background-color: var(--page-background-additional);
+        border-radius: 8px;
+        overflow: hidden;
+        margin-bottom: 8px;
+    }
+
+    .tableHeaderCell {
+        min-height: var(--table-row-min-height);
+        padding: 8px 12px;
+        overflow: hidden;
+    }
+
+    .tableRow {
+        display: grid;
+        grid-template-columns: var(--table-columns);
+        padding: 0;
+        background-color: transparent;
+        box-shadow: none;
+    }
+
+    .tableBodyCell {
+        min-height: var(--table-row-min-height);
+        padding: 8px 12px;
+        align-items: center;
+    }
+}

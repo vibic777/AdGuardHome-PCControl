@@ -157,6 +157,11 @@ func (db *testUsersDB) Create(ctx context.Context, u *aghuser.User) (err error) 
 	return db.onCreate(ctx, u)
 }
 
+// Update implements the aghuser.DB interface for *testUsersDB.
+func (db *testUsersDB) Update(ctx context.Context, u *aghuser.User) (err error) {
+	return nil
+}
+
 // testAuthHandler is a helper handler used for testing HTTP middleware.
 type testAuthHandler struct {
 	user   *aghuser.User

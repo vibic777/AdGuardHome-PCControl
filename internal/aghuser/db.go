@@ -40,6 +40,10 @@ type DB interface {
 	// an error from the cryptographic randomness reader.  u must not be
 	// modified.
 	Create(ctx context.Context, u *User) (err error)
+
+	// Update replaces the user with the same login.  If no such user exists,
+	// it returns an error.  u must not be modified.
+	Update(ctx context.Context, u *User) (err error)
 }
 
 // DefaultDB is the default in-memory implementation of the [DB] interface.
@@ -144,6 +148,21 @@ func (db *DefaultDB) Create(ctx context.Context, u *User) (err error) {
 
 	db.userIDToUser[u.ID] = u
 	db.loginToUserID[u.Login] = u.ID
+
+	return nil
+}
+
+// Update implements the [DB] interface for *DefaultDB.
+func (db *DefaultDB) Update(ctx context.Context, u *User) (err error) {
+	db.mu.Lock()
+	defer db.mu.Unlock()
+
+	id, ok := db.loginToUserID[u.Login]
+	if !ok {
+		return fmt.Errorf("login %q: %w", u.Login, errors.ErrNoValue)
+	}
+
+	db.userIDToUser[id] = u
 
 	return nil
 }

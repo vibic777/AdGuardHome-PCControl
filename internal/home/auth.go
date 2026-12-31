@@ -9,6 +9,7 @@ import (
 
 	"github.com/AdguardTeam/AdGuardHome/internal/aghuser"
 	"github.com/AdguardTeam/AdGuardHome/internal/configmgr"
+	"github.com/AdguardTeam/AdGuardHome/internal/pccontrol"
 	"github.com/AdguardTeam/golibs/errors"
 	"github.com/AdguardTeam/golibs/logutil/slogutil"
 	"github.com/AdguardTeam/golibs/netutil"
@@ -48,6 +49,17 @@ type authConfig struct {
 
 	// isGLiNet indicates whether GLiNet mode is enabled.
 	isGLiNet bool
+
+	// windowsAuth is the optional Windows-backed authentication configuration.
+	windowsAuth pccontrol.WindowsAuthConfig
+
+	// windowsAuthConfigFunc optionally returns the live Windows-backed
+	// authentication configuration.
+	windowsAuthConfigFunc func() pccontrol.WindowsAuthConfig
+
+	// windowsAuthenticator validates local Windows credentials. It must not be
+	// nil when windowsAuth.Enabled is true.
+	windowsAuthenticator pccontrol.Authenticator
 }
 
 // auth stores web user information and handles authentication.
@@ -77,15 +89,62 @@ type auth struct {
 	// isUserless indicates that there are no users defined in the configuration
 	// file.
 	isUserless bool
+
+	// windowsAuthEnabled indicates that local Windows accounts can authenticate
+	// to the web UI even when there are no users in AdGuardHome.yaml.
+	windowsAuthEnabled bool
+
+	// windowsAuthEnabledFunc optionally returns the live Windows-backed
+	// authentication enablement state.
+	windowsAuthEnabledFunc func() bool
+}
+
+// isWindowsAuthEnabled returns the current Windows-backed authentication state.
+func (a *auth) isWindowsAuthEnabled() (ok bool) {
+	if a.windowsAuthEnabledFunc != nil {
+		return a.windowsAuthEnabledFunc()
+	}
+
+	return a.windowsAuthEnabled
+}
+
+// userless returns true when neither legacy nor Windows-backed authentication
+// has a usable account database.
+func (a *auth) userless() (ok bool) {
+	return a.isUserless && !a.isWindowsAuthEnabled()
 }
 
 // newAuth returns the new properly initialized *auth.
 func newAuth(ctx context.Context, conf *authConfig) (a *auth, err error) {
-	userDB := aghuser.NewDefaultDB()
+	var userDB aghuser.DB = aghuser.NewDefaultDB()
 	for i, u := range conf.users {
 		err = userDB.Create(ctx, u)
 		if err != nil {
 			return nil, fmt.Errorf("users: at index %d: %w", i, err)
+		}
+	}
+
+	windowsAuthConf := conf.windowsAuth
+	if conf.windowsAuthConfigFunc != nil {
+		windowsAuthConf = conf.windowsAuthConfigFunc()
+	}
+
+	if windowsAuthConf.Enabled || conf.windowsAuthConfigFunc != nil {
+		authenticator := conf.windowsAuthenticator
+		if authenticator == nil {
+			authenticator = pccontrol.NewWindowsAuthenticator()
+		}
+		if conf.windowsAuthConfigFunc != nil {
+			userDB = newDynamicWindowsAuthDB(userDB, authenticator, conf.windowsAuthConfigFunc)
+		} else {
+			userDB = newWindowsAuthDB(userDB, authenticator, windowsAuthConf)
+		}
+	}
+
+	var windowsAuthEnabledFunc func() bool
+	if conf.windowsAuthConfigFunc != nil {
+		windowsAuthEnabledFunc = func() (ok bool) {
+			return conf.windowsAuthConfigFunc().Enabled
 		}
 	}
 
@@ -101,14 +160,16 @@ func newAuth(ctx context.Context, conf *authConfig) (a *auth, err error) {
 	}
 
 	return &auth{
-		logger:          conf.baseLogger.With(slogutil.KeyPrefix, "auth"),
-		rateLimiter:     conf.rateLimiter,
-		trustedProxies:  conf.trustedProxies,
-		gliNetTokenRoot: conf.gliNetTokenRoot,
-		sessions:        s,
-		users:           userDB,
-		isGLiNet:        conf.isGLiNet,
-		isUserless:      len(conf.users) == 0,
+		logger:                 conf.baseLogger.With(slogutil.KeyPrefix, "auth"),
+		rateLimiter:            conf.rateLimiter,
+		trustedProxies:         conf.trustedProxies,
+		gliNetTokenRoot:        conf.gliNetTokenRoot,
+		sessions:               s,
+		users:                  userDB,
+		isGLiNet:               conf.isGLiNet,
+		isUserless:             len(conf.users) == 0,
+		windowsAuthEnabled:     windowsAuthConf.Enabled,
+		windowsAuthEnabledFunc: windowsAuthEnabledFunc,
 	}, nil
 }
 
@@ -125,11 +186,13 @@ func (a *auth) middleware() (mw httputil.Middleware) {
 	}
 
 	return newAuthMiddlewareDefault(&authMiddlewareDefaultConfig{
-		logger:         a.logger,
-		rateLimiter:    a.rateLimiter,
-		trustedProxies: a.trustedProxies,
-		sessions:       a.sessions,
-		users:          a.users,
+		logger:                 a.logger,
+		rateLimiter:            a.rateLimiter,
+		trustedProxies:         a.trustedProxies,
+		sessions:               a.sessions,
+		users:                  a.users,
+		windowsAuthEnabled:     a.windowsAuthEnabled,
+		windowsAuthEnabledFunc: a.windowsAuthEnabledFunc,
 	})
 }
 

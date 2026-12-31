@@ -31,7 +31,7 @@ var (
 	channel    string = ChannelDevelopment
 	goarm      string
 	gomips     string
-	version    string
+	version    string = "v1.0.3-pccontrol.dev"
 	committime string
 )
 

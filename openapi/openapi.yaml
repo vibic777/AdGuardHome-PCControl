@@ -32,6 +32,8 @@
   'description': 'AdGuard Home query log'
 - 'name': 'mobileconfig'
   'description': 'Apple .mobileconfig'
+- 'name': 'pccontrol'
+  'description': 'Embedded Windows PC control'
 - 'name': 'parental'
   'description': 'Blocking adult and explicit materials'
 - 'name': 'rewrite'
@@ -1277,6 +1279,744 @@
       'tags':
       - 'mobileconfig'
       - 'global'
+
+  '/pccontrol/status':
+    'get':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlStatus'
+      'summary': 'Get PC Control runtime status'
+      'responses':
+        '200':
+          'description': 'OK'
+          'content':
+            'application/json':
+              'schema':
+                '$ref': '#/components/schemas/PCControlStatus'
+  '/pccontrol/config':
+    'get':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlGetConfig'
+      'summary': 'Get PC Control configuration'
+      'responses':
+        '200':
+          'description': 'OK'
+          'content':
+            'application/json':
+              'schema':
+                '$ref': '#/components/schemas/PCControlConfig'
+  '/pccontrol/config/update':
+    'put':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlUpdateConfig'
+      'summary': 'Replace PC Control configuration'
+      'requestBody':
+        'required': true
+        'content':
+          'application/json':
+            'schema':
+              '$ref': '#/components/schemas/PCControlConfig'
+      'responses':
+        '200':
+          'description': 'OK'
+          'content':
+            'application/json':
+              'schema':
+                '$ref': '#/components/schemas/PCControlConfig'
+  '/pccontrol/users':
+    'get':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlUsers'
+      'summary': 'Get controlled Windows users'
+      'responses':
+        '200':
+          'description': 'OK'
+          'content':
+            'application/json':
+              'schema':
+                'type': 'array'
+                'items':
+                  '$ref': '#/components/schemas/PCControlUserStatus'
+  '/pccontrol/users/{id}':
+    'put':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlUpdateUser'
+      'summary': 'Create or update one controlled user policy'
+      'parameters':
+      - 'name': 'id'
+        'in': 'path'
+        'required': true
+        'schema':
+          'type': 'string'
+      'requestBody':
+        'required': true
+        'content':
+          'application/json':
+            'schema':
+              '$ref': '#/components/schemas/PCControlUserPolicy'
+      'responses':
+        '200':
+          'description': 'OK'
+          'content':
+            'application/json':
+              'schema':
+                'type': 'array'
+                'items':
+                  '$ref': '#/components/schemas/PCControlUserStatus'
+  '/pccontrol/users/{id}/reset_counter':
+    'post':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlResetUserCounter'
+      'summary': 'Reset user login counter'
+      'parameters':
+      - 'name': 'id'
+        'in': 'path'
+        'required': true
+        'schema':
+          'type': 'string'
+      'responses':
+        '200':
+          'description': 'OK'
+          'content':
+            'application/json':
+              'schema':
+                'type': 'array'
+                'items':
+                  '$ref': '#/components/schemas/PCControlUserStatus'
+  '/pccontrol/timer/start':
+    'post':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlTimerStart'
+      'summary': 'Start or replace a shutdown timer'
+      'requestBody':
+        'required': true
+        'content':
+          'application/json':
+            'schema':
+              '$ref': '#/components/schemas/PCControlTimerRequest'
+      'responses':
+        '200':
+          'description': 'OK'
+          'content':
+            'application/json':
+              'schema':
+                '$ref': '#/components/schemas/PCControlStatus'
+  '/pccontrol/timer/cancel':
+    'post':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlTimerCancel'
+      'summary': 'Cancel a shutdown timer'
+      'requestBody':
+        'content':
+          'application/json':
+            'schema':
+              '$ref': '#/components/schemas/PCControlTimerRequest'
+      'responses':
+        '200':
+          'description': 'OK'
+          'content':
+            'application/json':
+              'schema':
+                '$ref': '#/components/schemas/PCControlStatus'
+  '/pccontrol/timer/reset':
+    'post':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlTimerReset'
+      'summary': 'Reset a shutdown timer to policy defaults'
+      'requestBody':
+        'required': true
+        'content':
+          'application/json':
+            'schema':
+              '$ref': '#/components/schemas/PCControlTimerRequest'
+      'responses':
+        '200':
+          'description': 'OK'
+          'content':
+            'application/json':
+              'schema':
+                '$ref': '#/components/schemas/PCControlStatus'
+  '/pccontrol/apps/policies':
+    'get':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlGetAppPolicies'
+      'summary': 'Get application control policies'
+      'responses':
+        '200':
+          'description': 'OK'
+          'content':
+            'application/json':
+              'schema':
+                'type': 'array'
+                'items':
+                  '$ref': '#/components/schemas/PCControlApplicationPolicy'
+  '/pccontrol/apps/policies/update':
+    'put':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlPutAppPolicies'
+      'summary': 'Replace application control policies'
+      'requestBody':
+        'required': true
+        'content':
+          'application/json':
+            'schema':
+              'type': 'array'
+              'items':
+                '$ref': '#/components/schemas/PCControlApplicationPolicy'
+      'responses':
+        '200':
+          'description': 'OK'
+          'content':
+            'application/json':
+              'schema':
+                'type': 'array'
+                'items':
+                  '$ref': '#/components/schemas/PCControlApplicationPolicy'
+  '/pccontrol/apps/installed':
+    'get':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlInstalledApps'
+      'summary': 'Get installed or discoverable application inventory'
+      'responses':
+        '200':
+          'description': 'OK'
+          'content':
+            'application/json':
+              'schema':
+                'type': 'array'
+                'items':
+                  '$ref': '#/components/schemas/PCControlInstalledApplication'
+  '/pccontrol/apps/running':
+    'get':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlRunningApps'
+      'summary': 'Get latest observed process list'
+      'responses':
+        '200':
+          'description': 'OK'
+          'content':
+            'application/json':
+              'schema':
+                'type': 'array'
+                'items':
+                  '$ref': '#/components/schemas/PCControlProcessInfo'
+  '/pccontrol/apps/usage':
+    'get':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlApplicationUsage'
+      'summary': 'Get persistent per-day application usage summaries'
+      'responses':
+        '200':
+          'description': 'OK'
+          'content':
+            'application/json':
+              'schema':
+                'type': 'array'
+                'items':
+                  '$ref': '#/components/schemas/PCControlApplicationUsageSummary'
+  '/pccontrol/network':
+    'get':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlNetwork'
+      'summary': 'Get network interface inventory'
+      'responses':
+        '200':
+          'description': 'OK'
+          'content':
+            'application/json':
+              'schema':
+                '$ref': '#/components/schemas/PCControlNetworkInventory'
+  '/pccontrol/network/apply':
+    'post':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlNetworkApply'
+      'summary': 'Apply a network interface mutation'
+      'requestBody':
+        'required': true
+        'content':
+          'application/json':
+            'schema':
+              '$ref': '#/components/schemas/PCControlNetworkChange'
+      'responses':
+        '200':
+          'description': 'OK'
+          'content':
+            'application/json':
+              'schema':
+                '$ref': '#/components/schemas/PCControlNetworkInventory'
+  '/pccontrol/users/{id}/block':
+    'post':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlUserBlock'
+      'summary': 'Set or clear the manual blocked flag of a controlled user'
+      'description': >
+        Blocking locks all active sessions of the user immediately and keeps
+        locking new sessions on every monitor scan until the flag is cleared.
+        Applications keep running in the locked session, so no progress is
+        lost.
+      'parameters':
+      - 'name': 'id'
+        'in': 'path'
+        'required': true
+        'schema':
+          'type': 'string'
+      'requestBody':
+        'required': true
+        'content':
+          'application/json':
+            'schema':
+              '$ref': '#/components/schemas/PCControlUserBlockRequest'
+      'responses':
+        '200':
+          'description': 'OK'
+  '/pccontrol/users/{id}/grant':
+    'post':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlUserGrant'
+      'summary': "Extend today's time budget of a controlled user"
+      'description': >
+        Adds the given minutes to today's manually granted budget extension.
+        The grant is persisted immediately and lifts the exhaustion
+        enforcement on the next monitor scan.
+      'parameters':
+      - 'name': 'id'
+        'in': 'path'
+        'required': true
+        'schema':
+          'type': 'string'
+      'requestBody':
+        'required': true
+        'content':
+          'application/json':
+            'schema':
+              '$ref': '#/components/schemas/PCControlTimeGrant'
+      'responses':
+        '200':
+          'description': 'OK'
+          'content':
+            'application/json':
+              'schema':
+                'type': 'array'
+                'items':
+                  '$ref': '#/components/schemas/PCControlUserStatus'
+  '/pccontrol/users/{id}/timer/adjust':
+    'post':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlUserTimerAdjust'
+      'summary': 'Adjust an active user shutdown timer'
+      'parameters':
+      - 'name': 'id'
+        'in': 'path'
+        'required': true
+        'schema':
+          'type': 'string'
+      'requestBody':
+        'required': true
+        'content':
+          'application/json':
+            'schema':
+              '$ref': '#/components/schemas/PCControlTimerAdjustmentRequest'
+      'responses':
+        '200':
+          'description': 'OK'
+          'content':
+            'application/json':
+              'schema':
+                '$ref': '#/components/schemas/PCControlStatus'
+  '/pccontrol/accounts':
+    'get':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlAccounts'
+      'summary': 'List local Windows accounts'
+      'description': 'Read-only inventory of local accounts with enabled state and administrator membership.  Passwords are never part of the inventory.'
+      'responses':
+        '200':
+          'description': 'OK'
+          'content':
+            'application/json':
+              'schema':
+                'type': 'array'
+                'items':
+                  '$ref': '#/components/schemas/PCControlLocalAccount'
+  '/pccontrol/accounts/groups':
+    'get':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlAccountGroups'
+      'summary': 'List local Windows groups and members'
+      'responses':
+        '200':
+          'description': 'OK'
+          'content':
+            'application/json':
+              'schema':
+                'type': 'array'
+                'items':
+                  '$ref': '#/components/schemas/PCControlLocalGroup'
+  '/pccontrol/accounts/set_enabled':
+    'post':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlAccountSetEnabled'
+      'summary': 'Enable or disable a local Windows account'
+      'description': 'Disabling the last enabled administrator account is refused.  Honours dry-run mode.'
+      'requestBody':
+        'required': true
+        'content':
+          'application/json':
+            'schema':
+              '$ref': '#/components/schemas/PCControlAccountEnabledRequest'
+      'responses':
+        '200':
+          'description': 'OK'
+          'content':
+            'application/json':
+              'schema':
+                'type': 'array'
+                'items':
+                  '$ref': '#/components/schemas/PCControlLocalAccount'
+  '/pccontrol/accounts/groups/set_member':
+    'post':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlAccountGroupSetMember'
+      'summary': 'Add or remove a local Windows account from a group'
+      'description': 'Refuses to remove the last enabled local administrator. Honours dry-run mode.'
+      'requestBody':
+        'required': true
+        'content':
+          'application/json':
+            'schema':
+              '$ref': '#/components/schemas/PCControlAccountGroupMemberRequest'
+      'responses':
+        '200':
+          'description': 'Updated local group inventory'
+          'content':
+            'application/json':
+              'schema':
+                'type': 'array'
+                'items':
+                  '$ref': '#/components/schemas/PCControlLocalGroup'
+  '/pccontrol/accounts/set_password':
+    'post':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlAccountSetPassword'
+      'summary': 'Set a new password of a local Windows account'
+      'description': 'Write-only operation; the password is never logged or returned.  Honours dry-run mode.'
+      'requestBody':
+        'required': true
+        'content':
+          'application/json':
+            'schema':
+              '$ref': '#/components/schemas/PCControlAccountPasswordRequest'
+      'responses':
+        '200':
+          'description': 'OK'
+  '/pccontrol/autologon':
+    'get':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlAutologonGet'
+      'summary': 'Get the Windows automatic logon configuration'
+      'description': >
+        Returns whether automatic logon is enabled and for which account.
+        The stored password is never returned, only its presence.
+      'responses':
+        '200':
+          'description': 'OK'
+          'content':
+            'application/json':
+              'schema':
+                '$ref': '#/components/schemas/PCControlAutologonInfo'
+  '/pccontrol/firewall':
+    'get':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlFirewall'
+      'summary': 'List Windows Firewall rules (read-only)'
+      'description': >
+        Returns the read-only snapshot of Windows Firewall rules.  Results
+        are cached for one minute unless the refresh parameter is set.
+      'parameters':
+      - 'name': 'refresh'
+        'in': 'query'
+        'required': false
+        'schema':
+          'type': 'string'
+      'responses':
+        '200':
+          'description': 'OK'
+          'content':
+            'application/json':
+              'schema':
+                '$ref': '#/components/schemas/PCControlFirewallInventory'
+  '/pccontrol/firewall/apply':
+    'post':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlFirewallApply'
+      'summary': 'Create, update, or delete a Windows Firewall rule'
+      'description': >
+        Applies an explicitly confirmed firewall rule change when firewall
+        mutation is enabled in the PC Control configuration.
+      'requestBody':
+        'required': true
+        'content':
+          'application/json':
+            'schema':
+              '$ref': '#/components/schemas/PCControlFirewallRuleChange'
+      'responses':
+        '200':
+          'description': 'Change accepted'
+          'content':
+            'application/json':
+              'schema':
+                'type': 'object'
+                'properties':
+                  'ok':
+                    'type': 'boolean'
+  '/pccontrol/autologon/update':
+    'post':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlAutologonSet'
+      'summary': 'Configure or disable Windows automatic logon'
+      'description': >
+        Enabling requires the account username and password; the password is
+        write-only and is stored in the Winlogon registry key exactly like
+        the standard Windows autologon does.  Disabling clears the stored
+        password.
+      'requestBody':
+        'required': true
+        'content':
+          'application/json':
+            'schema':
+              '$ref': '#/components/schemas/PCControlAutologonConfig'
+      'responses':
+        '200':
+          'description': 'OK'
+          'content':
+            'application/json':
+              'schema':
+                '$ref': '#/components/schemas/PCControlAutologonInfo'
+  '/pccontrol/notifications/test':
+    'post':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlNotificationTest'
+      'summary': 'Send a test session notification'
+      'description': >
+        Renders the configured warning template with the live timer values
+        (or sample values when no timer is running) and shows it in every
+        active session of the controlled users through WTSSendMessage.
+        Works regardless of dry-run so the operator can validate the
+        end-to-end pipeline before enforcement goes live.
+      'responses':
+        '200':
+          'description': 'OK'
+          'content':
+            'application/json':
+              'schema':
+                'type': 'object'
+                'properties':
+                  'sent':
+                    'type': 'integer'
+  '/pccontrol/sessions':
+    'get':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlSessions'
+      'summary': 'List active Windows sessions'
+      'description': >
+        Returns the current Windows Terminal Services sessions so the
+        operator can pick the target of a custom session message.
+      'responses':
+        '200':
+          'description': 'OK'
+          'content':
+            'application/json':
+              'schema':
+                'type': 'array'
+                'items':
+                  'type': 'object'
+                  'properties':
+                    'id':
+                      'type': 'integer'
+                    'username':
+                      'type': 'string'
+                    'domain':
+                      'type': 'string'
+                    'state':
+                      'type': 'integer'
+  '/pccontrol/notifications/send':
+    'post':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlNotificationSend'
+      'summary': 'Send a custom message into a Windows session'
+      'description': >
+        Shows an operator-written message box inside the chosen Windows
+        session through WTSSendMessage, regardless of dry-run mode.
+      'requestBody':
+        'required': true
+        'content':
+          'application/json':
+            'schema':
+              'type': 'object'
+              'properties':
+                'session_id':
+                  'type': 'integer'
+                'text':
+                  'type': 'string'
+      'responses':
+        '200':
+          'description': 'OK'
+          'content':
+            'application/json':
+              'schema':
+                'type': 'object'
+                'properties':
+                  'sent':
+                    'type': 'integer'
+  '/users/list':
+    'get':
+      'tags':
+      - 'users'
+      'operationId': 'usersList'
+      'summary': 'List legacy web users'
+      'description': >
+        Lists the legacy web interface logins without password hashes.  For
+        each login the response reports whether it currently resolves to a
+        Windows-backed sign-in and whether the legacy password is effective.
+      'responses':
+        '200':
+          'description': 'OK'
+          'content':
+            'application/json':
+              'schema':
+                '$ref': '#/components/schemas/WebUsersListResponse'
+  '/users/password':
+    'put':
+      'tags':
+      - 'users'
+      'operationId': 'usersUpdatePassword'
+      'summary': 'Change the legacy password of a web user'
+      'description': >
+        Replaces the legacy bcrypt password of an existing web user and
+        persists the configuration file.  Existing sessions are left intact.
+      'requestBody':
+        'required': true
+        'content':
+          'application/json':
+            'schema':
+              '$ref': '#/components/schemas/WebUserPasswordUpdate'
+      'responses':
+        '200':
+          'description': 'OK'
+  '/pccontrol/audit':
+    'get':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlAudit'
+      'summary': 'Get PC Control audit events'
+      'parameters':
+      - 'name': 'limit'
+        'in': 'query'
+        'schema':
+          'type': 'integer'
+          'minimum': 1
+          'maximum': 2000
+          'default': 200
+      'responses':
+        '200':
+          'description': 'OK'
+          'content':
+            'application/json':
+              'schema':
+                'type': 'array'
+                'items':
+                  '$ref': '#/components/schemas/PCControlAuditEvent'
+  '/pccontrol/watchdog/repair':
+    'post':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlWatchdogRepair'
+      'summary': 'Force scheduled task repair'
+      'responses':
+        '200':
+          'description': 'OK'
+          'content':
+            'application/json':
+              'schema':
+                '$ref': '#/components/schemas/PCControlStatus'
+  '/pccontrol/power':
+    'post':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlPowerAction'
+      'summary': 'Execute or simulate a manual power action'
+      'description': >
+        Executes a manual power action (shutdown, reboot, logoff, hibernate,
+        reboot with application restart, reboot to the recovery menu, or abort
+        of a pending shutdown).  While the power safety latch is engaged the
+        action is only recorded in the audit log.  The abort action always
+        executes regardless of the latch.
+      'requestBody':
+        'required': true
+        'content':
+          'application/json':
+            'schema':
+              '$ref': '#/components/schemas/PCControlPowerActionRequest'
+      'responses':
+        '200':
+          'description': 'OK'
+          'content':
+            'application/json':
+              'schema':
+                '$ref': '#/components/schemas/PCControlPowerActionResult'
+  '/pccontrol/power/safety':
+    'post':
+      'tags':
+      - 'pccontrol'
+      'operationId': 'pcControlPowerSafety'
+      'summary': 'Toggle the manual power action safety latch'
+      'description': >
+        Disarming is one-shot: the latch is consumed by the next power action
+        attempt and automatically re-engages.  A service restart always
+        re-engages the safety.
+      'requestBody':
+        'required': true
+        'content':
+          'application/json':
+            'schema':
+              '$ref': '#/components/schemas/PCControlPowerSafetyRequest'
+      'responses':
+        '200':
+          'description': 'OK'
+          'content':
+            'application/json':
+              'schema':
+                '$ref': '#/components/schemas/PCControlPowerSafetyState'
 
 'components':
   'requestBodies':
@@ -3148,6 +3888,841 @@
       - 'zh-hk'
       - 'zh-tw'
       'type': 'string'
+    'PCControlPeriod':
+      'type': 'string'
+      'enum':
+      - 'day'
+      - 'week'
+      - 'month'
+      - 'year'
+    'PCControlExhaustedAction':
+      'type': 'string'
+      'enum':
+      - 'shutdown'
+      - 'logoff'
+      - 'lock'
+      - 'none'
+    'PCControlApplicationAction':
+      'type': 'string'
+      'enum':
+      - 'allow'
+      - 'deny'
+      - 'time_limit'
+    'PCControlWindowsAuthConfig':
+      'type': 'object'
+      'properties':
+        'enabled':
+          'type': 'boolean'
+        'legacy_enabled':
+          'type': 'boolean'
+        'admin_only':
+          'type': 'boolean'
+        'allow_fallback':
+          'type': 'boolean'
+    'PCControlMonitorConfig':
+      'type': 'object'
+      'properties':
+        'enabled':
+          'type': 'boolean'
+        'scan_interval_seconds':
+          'type': 'integer'
+    'PCControlWatchdogConfig':
+      'type': 'object'
+      'properties':
+        'enabled':
+          'type': 'boolean'
+        'repair_interval_seconds':
+          'type': 'integer'
+        'main_task_name':
+          'type': 'string'
+        'watchdog_task_name':
+          'type': 'string'
+    'PCControlLoginLimit':
+      'type': 'object'
+      'properties':
+        'count':
+          'type': 'integer'
+        'period':
+          '$ref': '#/components/schemas/PCControlPeriod'
+        'daily':
+          'type': 'integer'
+          'minimum': 0
+        'weekly':
+          'type': 'integer'
+          'minimum': 0
+        'monthly':
+          'type': 'integer'
+          'minimum': 0
+        'yearly':
+          'type': 'integer'
+          'minimum': 0
+    'PCControlAutologonTimeWindow':
+      'type': 'object'
+      'properties':
+        'start':
+          'type': 'string'
+        'end':
+          'type': 'string'
+    'PCControlScheduleApplicationGroup':
+      'type': 'object'
+      'properties':
+        'id':
+          'type': 'string'
+        'name':
+          'type': 'string'
+        'enabled':
+          'type': 'boolean'
+        'daily_minutes':
+          'type': 'integer'
+        'applications':
+          'type': 'array'
+          'items':
+            'type': 'string'
+    'PCControlAutologonSchedule':
+      'type': 'object'
+      'properties':
+        'id':
+          'type': 'string'
+        'name':
+          'type': 'string'
+        'enabled':
+          'type': 'boolean'
+        'priority':
+          'type': 'integer'
+        'highest_priority':
+          'type': 'boolean'
+        'weekdays':
+          'type': 'array'
+          'items':
+            'type': 'integer'
+        'dates':
+          'type': 'array'
+          'items':
+            'type': 'string'
+        'windows':
+          'type': 'array'
+          'items':
+            '$ref': '#/components/schemas/PCControlAutologonTimeWindow'
+        'login_limit':
+          '$ref': '#/components/schemas/PCControlLoginLimit'
+        'application_groups':
+          'type': 'array'
+          'items':
+            '$ref': '#/components/schemas/PCControlScheduleApplicationGroup'
+    'PCControlShutdownRule':
+      'type': 'object'
+      'properties':
+        'enabled':
+          'type': 'boolean'
+        'minutes':
+          'type': 'integer'
+        'comment':
+          'type': 'string'
+    'PCControlUserPolicy':
+      'type': 'object'
+      'properties':
+        'id':
+          'type': 'string'
+        'username':
+          'type': 'string'
+        'enabled':
+          'type': 'boolean'
+        'autologon_managed':
+          'type': 'boolean'
+          'description': >
+            PC Control manages the single machine-wide Windows AutoAdminLogon
+            flag for this account according to its active schedule or login quota.
+        'autologon_schedules':
+          'type': 'array'
+          'items':
+            '$ref': '#/components/schemas/PCControlAutologonSchedule'
+        'blocked':
+          'type': 'boolean'
+          'description': >
+            Manually block the user: every active session is locked on each
+            monitor scan while applications keep running.
+        'login_limit':
+          '$ref': '#/components/schemas/PCControlLoginLimit'
+        'shutdown':
+          '$ref': '#/components/schemas/PCControlShutdownRule'
+        'daily_minutes':
+          'type': 'integer'
+          'description': >
+            Daily active-session time budget in minutes.  Zero disables the
+            budget.  Consumed time is persisted on every monitor scan, so an
+            abrupt power loss costs at most one scan interval.  A locked or
+            disconnected session does not consume the budget.
+        'exhausted_action':
+          '$ref': '#/components/schemas/PCControlExhaustedAction'
+        'exhausted_grace_minutes':
+          'type': 'integer'
+    'PCControlApplicationPolicy':
+      'type': 'object'
+      'properties':
+        'id':
+          'type': 'string'
+        'user_id':
+          'type': 'string'
+        'display_name':
+          'type': 'string'
+        'match':
+          'type': 'string'
+        'action':
+          '$ref': '#/components/schemas/PCControlApplicationAction'
+        'daily_minutes':
+          'type': 'integer'
+        'enabled':
+          'type': 'boolean'
+    'PCControlNetworkConfig':
+      'type': 'object'
+      'properties':
+        'enabled':
+          'type': 'boolean'
+        'allow_mutation':
+          'type': 'boolean'
+        'require_ip_confirmation':
+          'type': 'boolean'
+    'PCControlFirewallConfig':
+      'type': 'object'
+      'properties':
+        'allow_mutation':
+          'type': 'boolean'
+    'PCControlNotificationsConfig':
+      'type': 'object'
+      'properties':
+        'enabled':
+          'type': 'boolean'
+        'login_template':
+          'type': 'string'
+          'description': >
+            Message shown in the controlled user's session at login while a
+            shutdown timer runs.  The {{TIME}}, {{DEADLINE}} and {{USER}}
+            macros are substituted with real values.
+        'warning_template':
+          'type': 'string'
+          'description': >
+            Message shown when the remaining time crosses a warning
+            threshold.  Supports the same macros as the login template.
+        'warning_minutes':
+          'type': 'array'
+          'items':
+            'type': 'integer'
+          'description': 'Remaining-time thresholds in minutes, e.g. [10, 5].'
+    'PCControlConfig':
+      'type': 'object'
+      'properties':
+        'enabled':
+          'type': 'boolean'
+        'dry_run':
+          'type': 'boolean'
+        'windows_auth':
+          '$ref': '#/components/schemas/PCControlWindowsAuthConfig'
+        'monitor':
+          '$ref': '#/components/schemas/PCControlMonitorConfig'
+        'watchdog':
+          '$ref': '#/components/schemas/PCControlWatchdogConfig'
+        'network':
+          '$ref': '#/components/schemas/PCControlNetworkConfig'
+        'firewall':
+          '$ref': '#/components/schemas/PCControlFirewallConfig'
+        'notifications':
+          '$ref': '#/components/schemas/PCControlNotificationsConfig'
+        'users':
+          'type': 'array'
+          'items':
+            '$ref': '#/components/schemas/PCControlUserPolicy'
+        'applications':
+          'type': 'array'
+          'items':
+            '$ref': '#/components/schemas/PCControlApplicationPolicy'
+    'PCControlTimerState':
+      'type': 'object'
+      'properties':
+        'user_id':
+          'type': 'string'
+        'started_at':
+          'type': 'string'
+          'format': 'date-time'
+        'deadline':
+          'type': 'string'
+          'format': 'date-time'
+        'minutes':
+          'type': 'integer'
+        'comment':
+          'type': 'string'
+        'reason':
+          'type': 'string'
+    'PCControlSystemShutdownState':
+      'type': 'object'
+      'properties':
+        'user_id':
+          'type': 'string'
+        'deadline':
+          'type': 'string'
+          'format': 'date-time'
+        'comment':
+          'type': 'string'
+    'PCControlAppUsageState':
+      'type': 'object'
+      'properties':
+        'date':
+          'type': 'string'
+        'used_seconds':
+          'type': 'integer'
+        'last_seen_at':
+          'type': 'string'
+          'format': 'date-time'
+        'limit_reached':
+          'type': 'boolean'
+    'PCControlLoginQuotaSummary':
+      'type': 'object'
+      'properties':
+        'period':
+          '$ref': '#/components/schemas/PCControlPeriod'
+        'limit':
+          'type': 'integer'
+        'used':
+          'type': 'integer'
+        'remaining':
+          'type': 'integer'
+    'PCControlUserStatus':
+      'type': 'object'
+      'properties':
+        'policy':
+          '$ref': '#/components/schemas/PCControlUserPolicy'
+        'login_count':
+          'type': 'integer'
+        'login_remaining':
+          'type': 'integer'
+        'login_quotas':
+          'type': 'array'
+          'items':
+            '$ref': '#/components/schemas/PCControlLoginQuotaSummary'
+        'schedule_statuses':
+          'type': 'array'
+          'items':
+            '$ref': '#/components/schemas/PCControlAutologonScheduleStatus'
+        'period_start':
+          'type': 'string'
+          'format': 'date-time'
+        'active_sessions':
+          'type': 'array'
+          'items':
+            'type': 'integer'
+        'timer':
+          '$ref': '#/components/schemas/PCControlTimerState'
+        'app_usage':
+          'type': 'object'
+          'additionalProperties':
+            '$ref': '#/components/schemas/PCControlAppUsageState'
+        'budget_date':
+          'type': 'string'
+        'budget_used_seconds':
+          'type': 'integer'
+        'budget_bonus_minutes':
+          'type': 'integer'
+        'budget_total_minutes':
+          'type': 'integer'
+        'budget_remaining_seconds':
+          'type': 'integer'
+          'description': >
+            Remaining budget seconds for today, or -1 when no daily budget
+            is configured.
+    'PCControlAutologonScheduleStatus':
+      'type': 'object'
+      'properties':
+        'schedule_id':
+          'type': 'string'
+        'active':
+          'type': 'boolean'
+        'allowed':
+          'type': 'boolean'
+        'armed':
+          'type': 'boolean'
+        'reason':
+          'type': 'string'
+        'window_ends':
+          'type': 'string'
+          'format': 'date-time'
+        'next_window':
+          'type': 'string'
+          'format': 'date-time'
+        'login_quotas':
+          'type': 'array'
+          'items':
+            '$ref': '#/components/schemas/PCControlLoginQuotaSummary'
+    'PCControlLocalAccount':
+      'type': 'object'
+      'properties':
+        'name':
+          'type': 'string'
+        'full_name':
+          'type': 'string'
+        'enabled':
+          'type': 'boolean'
+        'is_admin':
+          'type': 'boolean'
+    'PCControlLocalGroup':
+      'type': 'object'
+      'properties':
+        'name':
+          'type': 'string'
+        'sid':
+          'type': 'string'
+        'description':
+          'type': 'string'
+        'members':
+          'type': 'array'
+          'items':
+            '$ref': '#/components/schemas/PCControlLocalGroupMember'
+        'members_error':
+          'type': 'string'
+    'PCControlLocalGroupMember':
+      'type': 'object'
+      'properties':
+        'name':
+          'type': 'string'
+        'sid':
+          'type': 'string'
+    'PCControlAccountGroupMemberRequest':
+      'type': 'object'
+      'properties':
+        'account':
+          'type': 'string'
+        'group':
+          'type': 'string'
+        'add':
+          'type': 'boolean'
+    'PCControlAccountEnabledRequest':
+      'type': 'object'
+      'properties':
+        'name':
+          'type': 'string'
+        'enabled':
+          'type': 'boolean'
+    'PCControlAccountPasswordRequest':
+      'type': 'object'
+      'properties':
+        'name':
+          'type': 'string'
+        'password':
+          'type': 'string'
+    'PCControlAutologonInfo':
+      'type': 'object'
+      'properties':
+        'enabled':
+          'type': 'boolean'
+        'username':
+          'type': 'string'
+        'domain':
+          'type': 'string'
+        'password_set':
+          'type': 'boolean'
+          'description': >
+            Whether a password is currently stored.  The password itself is
+            never returned by the API.
+        'managed_user_id':
+          'type': 'string'
+          'description': Policy ID that owns quota-based autologon management.
+        'one_shot_pending':
+          'type': 'boolean'
+          'description': A one-time automatic logon is armed for the next Windows boot.
+        'quota_paused':
+          'type': 'boolean'
+          'description': Quota-based automatic logon is paused after a one-time logon.
+    'PCControlAutologonConfig':
+      'type': 'object'
+      'properties':
+        'enabled':
+          'type': 'boolean'
+        'username':
+          'type': 'string'
+        'password':
+          'type': 'string'
+          'description': >
+            Write-only password stored in the Winlogon registry key exactly
+            like the standard Windows autologon does.
+        'managed_user_id':
+          'type': 'string'
+          'description': >
+            Controlled-user policy that manages the AutoAdminLogon flag by
+            its login quota. The password is not stored in PC Control config.
+        'one_shot_action':
+          'type': 'string'
+          'description': >
+            Manual one-time automatic logon action: arm, cancel, or resume
+            quota-based automatic logon management. The arm action requires
+            the selected username and write-only password in the same request.
+    'PCControlTimeGrant':
+      'type': 'object'
+      'properties':
+        'minutes':
+          'type': 'integer'
+    'PCControlSession':
+      'type': 'object'
+      'properties':
+        'id':
+          'type': 'integer'
+        'username':
+          'type': 'string'
+        'domain':
+          'type': 'string'
+        'state':
+          'type': 'integer'
+    'PCControlStatus':
+      'type': 'object'
+      'properties':
+        'enabled':
+          'type': 'boolean'
+        'dry_run':
+          'type': 'boolean'
+        'version':
+          'type': 'string'
+          'description': >
+            AdGuard Home build version reported by this custom PC Control build.
+        'windows_auth':
+          '$ref': '#/components/schemas/PCControlWindowsAuthConfig'
+        'users':
+          'type': 'array'
+          'items':
+            '$ref': '#/components/schemas/PCControlUserStatus'
+        'system_shutdown':
+          '$ref': '#/components/schemas/PCControlSystemShutdownState'
+        'sessions':
+          'type': 'array'
+          'items':
+            '$ref': '#/components/schemas/PCControlSession'
+        'now':
+          'type': 'string'
+          'format': 'date-time'
+        'last_scan_at':
+          'type': 'string'
+          'format': 'date-time'
+        'power_stats':
+          'type': 'array'
+          'items':
+            '$ref': '#/components/schemas/PCControlPowerPeriodSummary'
+        'power_disarmed':
+          'type': 'boolean'
+          'description': >
+            Current state of the one-shot manual power action safety latch.
+    'PCControlPowerPeriodSummary':
+      'type': 'object'
+      'properties':
+        'period':
+          '$ref': '#/components/schemas/PCControlPeriod'
+        'online_seconds':
+          'type': 'integer'
+        'offline_seconds':
+          'type': 'integer'
+    'PCControlPowerActionRequest':
+      'type': 'object'
+      'properties':
+        'action':
+          'type': 'string'
+          'enum':
+          - 'shutdown'
+          - 'reboot'
+          - 'reboot_apps'
+          - 'reboot_recovery'
+          - 'logoff'
+          - 'lock'
+          - 'hibernate'
+          - 'abort'
+        'force':
+          'type': 'boolean'
+          'description': >
+            Force running applications to close without forewarning users.
+        'timeout_seconds':
+          'type': 'integer'
+          'minimum': 0
+          'maximum': 315360000
+          'description': >
+            Delay before the action in seconds; zero means immediate.
+        'comment':
+          'type': 'string'
+          'description': >
+            Comment shown by Windows during the timeout period.
+      'required':
+      - 'action'
+    'PCControlPowerActionResult':
+      'type': 'object'
+      'properties':
+        'executed':
+          'type': 'boolean'
+        'reason':
+          'type': 'string'
+        'affected_sessions':
+          'type': 'array'
+          'items':
+            'type': 'integer'
+    'PCControlPowerSafetyRequest':
+      'type': 'object'
+      'properties':
+        'disarmed':
+          'type': 'boolean'
+      'required':
+      - 'disarmed'
+    'PCControlPowerSafetyState':
+      'type': 'object'
+      'properties':
+        'disarmed':
+          'type': 'boolean'
+    'PCControlUserBlockRequest':
+      'type': 'object'
+      'properties':
+        'blocked':
+          'type': 'boolean'
+      'required':
+      - 'blocked'
+    'PCControlFirewallRule':
+      'type': 'object'
+      'properties':
+        'id':
+          'type': 'string'
+        'name':
+          'type': 'string'
+        'grouping':
+          'type': 'string'
+        'description':
+          'type': 'string'
+        'direction':
+          'type': 'string'
+        'action':
+          'type': 'string'
+        'enabled':
+          'type': 'boolean'
+        'profiles':
+          'type': 'string'
+        'protocol':
+          'type': 'string'
+        'local_ports':
+          'type': 'string'
+        'remote_ports':
+          'type': 'string'
+        'local_addresses':
+          'type': 'string'
+        'remote_addresses':
+          'type': 'string'
+        'program':
+          'type': 'string'
+    'PCControlFirewallRuleChange':
+      'type': 'object'
+      'properties':
+        'operation':
+          'type': 'string'
+          'enum': ['create', 'update', 'delete']
+        'rule':
+          '$ref': '#/components/schemas/PCControlFirewallRule'
+        'confirmed':
+          'type': 'boolean'
+    'PCControlFirewallInventory':
+      'type': 'object'
+      'properties':
+        'rules':
+          'type': 'array'
+          'items':
+            '$ref': '#/components/schemas/PCControlFirewallRule'
+        'collected_at':
+          'type': 'string'
+          'format': 'date-time'
+    'WebUsersListEntry':
+      'type': 'object'
+      'properties':
+        'name':
+          'type': 'string'
+        'windows_backed':
+          'type': 'boolean'
+          'description': >
+            The login currently resolves to a Windows-backed sign-in; the
+            legacy password only acts as the fallback for such logins.
+        'effective':
+          'type': 'boolean'
+          'description': >
+            The legacy password can actually sign in under the current
+            authentication configuration.
+    'WebUsersWindowsAuth':
+      'type': 'object'
+      'properties':
+        'enabled':
+          'type': 'boolean'
+        'legacy_enabled':
+          'type': 'boolean'
+        'admin_only':
+          'type': 'boolean'
+        'allow_fallback':
+          'type': 'boolean'
+    'WebUsersListResponse':
+      'type': 'object'
+      'properties':
+        'users':
+          'type': 'array'
+          'items':
+            '$ref': '#/components/schemas/WebUsersListEntry'
+        'windows_auth':
+          '$ref': '#/components/schemas/WebUsersWindowsAuth'
+    'WebUserPasswordUpdate':
+      'type': 'object'
+      'properties':
+        'name':
+          'type': 'string'
+        'new_password':
+          'type': 'string'
+          'minLength': 8
+      'required':
+      - 'name'
+      - 'new_password'
+    'PCControlTimerAdjustmentRequest':
+      'type': 'object'
+      'properties':
+        'minutes_delta':
+          'type': 'integer'
+          'minimum': -720
+          'maximum': 720
+        'comment':
+          'type': 'string'
+      'required':
+      - 'minutes_delta'
+    'PCControlTimerRequest':
+      'type': 'object'
+      'properties':
+        'user_id':
+          'type': 'string'
+        'minutes':
+          'type': 'integer'
+        'comment':
+          'type': 'string'
+    'PCControlApplicationUsageSummary':
+      'type': 'object'
+      'properties':
+        'user_id':
+          'type': 'string'
+        'name':
+          'type': 'string'
+        'date':
+          'type': 'string'
+        'run_count':
+          'type': 'integer'
+        'total_seconds':
+          'type': 'integer'
+        'last_finished_at':
+          'type': 'string'
+          'format': 'date-time'
+    'PCControlInstalledApplication':
+      'type': 'object'
+      'properties':
+        'name':
+          'type': 'string'
+        'version':
+          'type': 'string'
+        'publisher':
+          'type': 'string'
+        'exe_path':
+          'type': 'string'
+        'match':
+          'type': 'string'
+        'source':
+          'type': 'string'
+    'PCControlProcessInfo':
+      'type': 'object'
+      'properties':
+        'pid':
+          'type': 'integer'
+        'name':
+          'type': 'string'
+        'path':
+          'type': 'string'
+        'session_id':
+          'type': 'integer'
+        'account':
+          'type': 'string'
+        'started_at':
+          'type': 'string'
+          'format': 'date-time'
+    'PCControlNetworkInterface':
+      'type': 'object'
+      'properties':
+        'index':
+          'type': 'integer'
+        'alias':
+          'type': 'string'
+        'description':
+          'type': 'string'
+        'status':
+          'type': 'string'
+        'mac':
+          'type': 'string'
+        'dhcp':
+          'type': 'boolean'
+        'ipv4':
+          'type': 'array'
+          'items':
+            'type': 'string'
+        'ipv6':
+          'type': 'array'
+          'items':
+            'type': 'string'
+        'dns':
+          'type': 'array'
+          'items':
+            'type': 'string'
+        'gateways':
+          'type': 'array'
+          'items':
+            'type': 'string'
+    'PCControlNetworkInventory':
+      'type': 'object'
+      'properties':
+        'interfaces':
+          'type': 'array'
+          'items':
+            '$ref': '#/components/schemas/PCControlNetworkInterface'
+    'PCControlNetworkChange':
+      'type': 'object'
+      'properties':
+        'interface_index':
+          'type': 'integer'
+        'set_dns':
+          'type': 'boolean'
+        'dns':
+          'type': 'array'
+          'items':
+            'type': 'string'
+        'set_gateway':
+          'type': 'boolean'
+        'gateway':
+          'type': 'string'
+        'set_ipv4':
+          'type': 'boolean'
+        'ipv4_addresses':
+          'type': 'array'
+          'items':
+            'type': 'string'
+        'confirm_ip_change':
+          'type': 'boolean'
+        'set_dhcp':
+          'type': 'boolean'
+        'dhcp_enabled':
+          'type': 'boolean'
+        'confirm_network_change':
+          'type': 'boolean'
+    'PCControlAuditEvent':
+      'type': 'object'
+      'properties':
+        'time':
+          'type': 'string'
+          'format': 'date-time'
+        'type':
+          'type': 'string'
+        'actor':
+          'type': 'string'
+        'user_id':
+          'type': 'string'
+        'message':
+          'type': 'string'
+        'fields':
+          'type': 'object'
+          'additionalProperties': true
   'securitySchemes':
     'basicAuth':
       'type': 'http'

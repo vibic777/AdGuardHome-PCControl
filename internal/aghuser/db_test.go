@@ -81,3 +81,36 @@ func TestDB(t *testing.T) {
 	assert.Len(t, users, 2)
 	assert.Equal(t, []*aghuser.User{userSecond, userWithID}, users)
 }
+
+func TestDefaultDB_Update(t *testing.T) {
+	db := aghuser.NewDefaultDB()
+	ctx := testutil.ContextWithTimeout(t, testTimeout)
+
+	login, err := aghuser.NewLogin("user1")
+	require.NoError(t, err)
+
+	u := &aghuser.User{
+		Password: aghuser.NewDefaultPassword("hash1"),
+		Login:    login,
+		ID:       aghuser.NewUserID(),
+	}
+	require.NoError(t, db.Create(ctx, u))
+
+	updated := &aghuser.User{
+		Password: aghuser.NewDefaultPassword("hash2"),
+		Login:    login,
+		ID:       u.ID,
+	}
+	require.NoError(t, db.Update(ctx, updated))
+
+	got, err := db.ByLogin(ctx, login)
+	require.NoError(t, err)
+	assert.Equal(t, []byte("hash2"), got.Password.Hash())
+
+	missing := &aghuser.User{
+		Password: aghuser.NewDefaultPassword("hash3"),
+		Login:    "nobody",
+		ID:       aghuser.NewUserID(),
+	}
+	assert.Error(t, db.Update(ctx, missing))
+}

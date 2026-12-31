@@ -34,8 +34,42 @@ import type {
     Login,
     MobileConfigDoHParams,
     MobileConfigDoTParams,
+    PCControlAccountEnabledRequest,
+    PCControlAccountGroupMemberRequest,
+    PCControlAccountPasswordRequest,
+    PCControlApplicationPolicy,
+    PCControlApplicationUsageSummary,
+    PCControlAuditEvent,
+    PCControlAutologonConfig,
+    PCControlAutologonInfo,
+    PCControlConfig,
+    PCControlFirewallInventory,
+    PCControlFirewallRuleChange,
+    PCControlInstalledApplication,
+    PCControlLocalAccount,
+    PCControlLocalGroup,
+    PCControlNetworkChange,
+    PCControlNetworkInventory,
+    PCControlPowerActionRequest,
+    PCControlPowerActionResult,
+    PCControlPowerSafetyRequest,
+    PCControlPowerSafetyState,
+    PCControlProcessInfo,
+    PCControlStatus,
+    PCControlTimeGrant,
+    PCControlTimerAdjustmentRequest,
+    PCControlTimerRequest,
+    PCControlUserBlockRequest,
+    PCControlUserPolicy,
+    PCControlUserStatus,
     ParentalConfig,
     ParentalStatus200,
+    PcControlAuditParams,
+    PcControlFirewallParams,
+    PcControlNotificationSend200,
+    PcControlNotificationSendBody,
+    PcControlNotificationTest200,
+    PcControlSessions200Item,
     ProfileInfo,
     QueryLog,
     QueryLogParams,
@@ -58,6 +92,8 @@ import type {
     UpstreamsConfig,
     UpstreamsConfigResponse,
     VersionInfo,
+    WebUserPasswordUpdate,
+    WebUsersListResponse,
 } from './model';
 
 import { customFetch } from './customFetch';
@@ -1312,5 +1348,685 @@ export const mobileConfigDoT = async (
     return customFetch<void>(getMobileConfigDoTUrl(params), {
         ...options,
         method: 'GET',
+    });
+};
+
+export const getPcControlStatusUrl = () => {
+    return `control/pccontrol/status`;
+};
+
+/**
+ * @summary Get PC Control runtime status
+ */
+export const pcControlStatus = async (options?: RequestInit): Promise<PCControlStatus> => {
+    return customFetch<PCControlStatus>(getPcControlStatusUrl(), {
+        ...options,
+        method: 'GET',
+    });
+};
+
+export const getPcControlGetConfigUrl = () => {
+    return `control/pccontrol/config`;
+};
+
+/**
+ * @summary Get PC Control configuration
+ */
+export const pcControlGetConfig = async (options?: RequestInit): Promise<PCControlConfig> => {
+    return customFetch<PCControlConfig>(getPcControlGetConfigUrl(), {
+        ...options,
+        method: 'GET',
+    });
+};
+
+export const getPcControlUpdateConfigUrl = () => {
+    return `control/pccontrol/config/update`;
+};
+
+/**
+ * @summary Replace PC Control configuration
+ */
+export const pcControlUpdateConfig = async (
+    pCControlConfig: PCControlConfig,
+    options?: RequestInit,
+): Promise<PCControlConfig> => {
+    return customFetch<PCControlConfig>(getPcControlUpdateConfigUrl(), {
+        ...options,
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', ...options?.headers },
+        body: JSON.stringify(pCControlConfig),
+    });
+};
+
+export const getPcControlUsersUrl = () => {
+    return `control/pccontrol/users`;
+};
+
+/**
+ * @summary Get controlled Windows users
+ */
+export const pcControlUsers = async (options?: RequestInit): Promise<PCControlUserStatus[]> => {
+    return customFetch<PCControlUserStatus[]>(getPcControlUsersUrl(), {
+        ...options,
+        method: 'GET',
+    });
+};
+
+export const getPcControlUpdateUserUrl = (id: string) => {
+    return `control/pccontrol/users/${id}`;
+};
+
+/**
+ * @summary Create or update one controlled user policy
+ */
+export const pcControlUpdateUser = async (
+    id: string,
+    pCControlUserPolicy: PCControlUserPolicy,
+    options?: RequestInit,
+): Promise<PCControlUserStatus[]> => {
+    return customFetch<PCControlUserStatus[]>(getPcControlUpdateUserUrl(id), {
+        ...options,
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', ...options?.headers },
+        body: JSON.stringify(pCControlUserPolicy),
+    });
+};
+
+export const getPcControlResetUserCounterUrl = (id: string) => {
+    return `control/pccontrol/users/${id}/reset_counter`;
+};
+
+/**
+ * @summary Reset user login counter
+ */
+export const pcControlResetUserCounter = async (
+    id: string,
+    options?: RequestInit,
+): Promise<PCControlUserStatus[]> => {
+    return customFetch<PCControlUserStatus[]>(getPcControlResetUserCounterUrl(id), {
+        ...options,
+        method: 'POST',
+    });
+};
+
+export const getPcControlTimerStartUrl = () => {
+    return `control/pccontrol/timer/start`;
+};
+
+/**
+ * @summary Start or replace a shutdown timer
+ */
+export const pcControlTimerStart = async (
+    pCControlTimerRequest: PCControlTimerRequest,
+    options?: RequestInit,
+): Promise<PCControlStatus> => {
+    return customFetch<PCControlStatus>(getPcControlTimerStartUrl(), {
+        ...options,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...options?.headers },
+        body: JSON.stringify(pCControlTimerRequest),
+    });
+};
+
+export const getPcControlTimerCancelUrl = () => {
+    return `control/pccontrol/timer/cancel`;
+};
+
+/**
+ * @summary Cancel a shutdown timer
+ */
+export const pcControlTimerCancel = async (
+    pCControlTimerRequest?: PCControlTimerRequest,
+    options?: RequestInit,
+): Promise<PCControlStatus> => {
+    return customFetch<PCControlStatus>(getPcControlTimerCancelUrl(), {
+        ...options,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...options?.headers },
+        body: JSON.stringify(pCControlTimerRequest),
+    });
+};
+
+export const getPcControlTimerResetUrl = () => {
+    return `control/pccontrol/timer/reset`;
+};
+
+/**
+ * @summary Reset a shutdown timer to policy defaults
+ */
+export const pcControlTimerReset = async (
+    pCControlTimerRequest: PCControlTimerRequest,
+    options?: RequestInit,
+): Promise<PCControlStatus> => {
+    return customFetch<PCControlStatus>(getPcControlTimerResetUrl(), {
+        ...options,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...options?.headers },
+        body: JSON.stringify(pCControlTimerRequest),
+    });
+};
+
+export const getPcControlGetAppPoliciesUrl = () => {
+    return `control/pccontrol/apps/policies`;
+};
+
+/**
+ * @summary Get application control policies
+ */
+export const pcControlGetAppPolicies = async (
+    options?: RequestInit,
+): Promise<PCControlApplicationPolicy[]> => {
+    return customFetch<PCControlApplicationPolicy[]>(getPcControlGetAppPoliciesUrl(), {
+        ...options,
+        method: 'GET',
+    });
+};
+
+export const getPcControlPutAppPoliciesUrl = () => {
+    return `control/pccontrol/apps/policies/update`;
+};
+
+/**
+ * @summary Replace application control policies
+ */
+export const pcControlPutAppPolicies = async (
+    pCControlApplicationPolicy: PCControlApplicationPolicy[],
+    options?: RequestInit,
+): Promise<PCControlApplicationPolicy[]> => {
+    return customFetch<PCControlApplicationPolicy[]>(getPcControlPutAppPoliciesUrl(), {
+        ...options,
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', ...options?.headers },
+        body: JSON.stringify(pCControlApplicationPolicy),
+    });
+};
+
+export const getPcControlInstalledAppsUrl = () => {
+    return `control/pccontrol/apps/installed`;
+};
+
+/**
+ * @summary Get installed or discoverable application inventory
+ */
+export const pcControlInstalledApps = async (
+    options?: RequestInit,
+): Promise<PCControlInstalledApplication[]> => {
+    return customFetch<PCControlInstalledApplication[]>(getPcControlInstalledAppsUrl(), {
+        ...options,
+        method: 'GET',
+    });
+};
+
+export const getPcControlRunningAppsUrl = () => {
+    return `control/pccontrol/apps/running`;
+};
+
+/**
+ * @summary Get latest observed process list
+ */
+export const pcControlRunningApps = async (
+    options?: RequestInit,
+): Promise<PCControlProcessInfo[]> => {
+    return customFetch<PCControlProcessInfo[]>(getPcControlRunningAppsUrl(), {
+        ...options,
+        method: 'GET',
+    });
+};
+
+export const getPcControlApplicationUsageUrl = () => {
+    return `control/pccontrol/apps/usage`;
+};
+
+/**
+ * @summary Get persistent per-day application usage summaries
+ */
+export const pcControlApplicationUsage = async (
+    options?: RequestInit,
+): Promise<PCControlApplicationUsageSummary[]> => {
+    return customFetch<PCControlApplicationUsageSummary[]>(getPcControlApplicationUsageUrl(), {
+        ...options,
+        method: 'GET',
+    });
+};
+
+export const getPcControlNetworkUrl = () => {
+    return `control/pccontrol/network`;
+};
+
+/**
+ * @summary Get network interface inventory
+ */
+export const pcControlNetwork = async (
+    options?: RequestInit,
+): Promise<PCControlNetworkInventory> => {
+    return customFetch<PCControlNetworkInventory>(getPcControlNetworkUrl(), {
+        ...options,
+        method: 'GET',
+    });
+};
+
+export const getPcControlNetworkApplyUrl = () => {
+    return `control/pccontrol/network/apply`;
+};
+
+/**
+ * @summary Apply a network interface mutation
+ */
+export const pcControlNetworkApply = async (
+    pCControlNetworkChange: PCControlNetworkChange,
+    options?: RequestInit,
+): Promise<PCControlNetworkInventory> => {
+    return customFetch<PCControlNetworkInventory>(getPcControlNetworkApplyUrl(), {
+        ...options,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...options?.headers },
+        body: JSON.stringify(pCControlNetworkChange),
+    });
+};
+
+export const getPcControlUserBlockUrl = (id: string) => {
+    return `control/pccontrol/users/${id}/block`;
+};
+
+/**
+ * Blocking locks all active sessions of the user immediately and keeps locking new sessions on every monitor scan until the flag is cleared. Applications keep running in the locked session, so no progress is lost.
+ * @summary Set or clear the manual blocked flag of a controlled user
+ */
+export const pcControlUserBlock = async (
+    id: string,
+    pCControlUserBlockRequest: PCControlUserBlockRequest,
+    options?: RequestInit,
+): Promise<void> => {
+    return customFetch<void>(getPcControlUserBlockUrl(id), {
+        ...options,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...options?.headers },
+        body: JSON.stringify(pCControlUserBlockRequest),
+    });
+};
+
+export const getPcControlUserGrantUrl = (id: string) => {
+    return `control/pccontrol/users/${id}/grant`;
+};
+
+/**
+ * Adds the given minutes to today's manually granted budget extension. The grant is persisted immediately and lifts the exhaustion enforcement on the next monitor scan.
+ * @summary Extend today's time budget of a controlled user
+ */
+export const pcControlUserGrant = async (
+    id: string,
+    pCControlTimeGrant: PCControlTimeGrant,
+    options?: RequestInit,
+): Promise<PCControlUserStatus[]> => {
+    return customFetch<PCControlUserStatus[]>(getPcControlUserGrantUrl(id), {
+        ...options,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...options?.headers },
+        body: JSON.stringify(pCControlTimeGrant),
+    });
+};
+
+export const getPcControlUserTimerAdjustUrl = (id: string) => {
+    return `control/pccontrol/users/${id}/timer/adjust`;
+};
+
+export const pcControlUserTimerAdjust = async (
+    id: string,
+    request: PCControlTimerAdjustmentRequest,
+    options?: RequestInit,
+): Promise<PCControlStatus> => {
+    return customFetch<PCControlStatus>(getPcControlUserTimerAdjustUrl(id), {
+        ...options,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...options?.headers },
+        body: JSON.stringify(request),
+    });
+};
+
+export const getPcControlAccountsUrl = () => {
+    return `control/pccontrol/accounts`;
+};
+
+/**
+ * Read-only inventory of local accounts with enabled state and administrator membership.  Passwords are never part of the inventory.
+ * @summary List local Windows accounts
+ */
+export const pcControlAccounts = async (
+    options?: RequestInit,
+): Promise<PCControlLocalAccount[]> => {
+    return customFetch<PCControlLocalAccount[]>(getPcControlAccountsUrl(), {
+        ...options,
+        method: 'GET',
+    });
+};
+
+export const getPcControlAccountGroupsUrl = () => {
+    return `control/pccontrol/accounts/groups`;
+};
+
+/**
+ * @summary List local Windows groups and members
+ */
+export const pcControlAccountGroups = async (
+    options?: RequestInit,
+): Promise<PCControlLocalGroup[]> => {
+    return customFetch<PCControlLocalGroup[]>(getPcControlAccountGroupsUrl(), {
+        ...options,
+        method: 'GET',
+    });
+};
+
+export const getPcControlAccountSetEnabledUrl = () => {
+    return `control/pccontrol/accounts/set_enabled`;
+};
+
+/**
+ * Disabling the last enabled administrator account is refused.  Honours dry-run mode.
+ * @summary Enable or disable a local Windows account
+ */
+export const pcControlAccountSetEnabled = async (
+    pCControlAccountEnabledRequest: PCControlAccountEnabledRequest,
+    options?: RequestInit,
+): Promise<PCControlLocalAccount[]> => {
+    return customFetch<PCControlLocalAccount[]>(getPcControlAccountSetEnabledUrl(), {
+        ...options,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...options?.headers },
+        body: JSON.stringify(pCControlAccountEnabledRequest),
+    });
+};
+
+export const getPcControlAccountGroupSetMemberUrl = () => {
+    return `control/pccontrol/accounts/groups/set_member`;
+};
+
+/**
+ * Refuses to remove the last enabled local administrator. Honours dry-run mode.
+ * @summary Add or remove a local Windows account from a group
+ */
+export const pcControlAccountGroupSetMember = async (
+    pCControlAccountGroupMemberRequest: PCControlAccountGroupMemberRequest,
+    options?: RequestInit,
+): Promise<PCControlLocalGroup[]> => {
+    return customFetch<PCControlLocalGroup[]>(getPcControlAccountGroupSetMemberUrl(), {
+        ...options,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...options?.headers },
+        body: JSON.stringify(pCControlAccountGroupMemberRequest),
+    });
+};
+
+export const getPcControlAccountSetPasswordUrl = () => {
+    return `control/pccontrol/accounts/set_password`;
+};
+
+/**
+ * Write-only operation; the password is never logged or returned.  Honours dry-run mode.
+ * @summary Set a new password of a local Windows account
+ */
+export const pcControlAccountSetPassword = async (
+    pCControlAccountPasswordRequest: PCControlAccountPasswordRequest,
+    options?: RequestInit,
+): Promise<void> => {
+    return customFetch<void>(getPcControlAccountSetPasswordUrl(), {
+        ...options,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...options?.headers },
+        body: JSON.stringify(pCControlAccountPasswordRequest),
+    });
+};
+
+export const getPcControlAutologonGetUrl = () => {
+    return `control/pccontrol/autologon`;
+};
+
+/**
+ * Returns whether automatic logon is enabled and for which account. The stored password is never returned, only its presence.
+ * @summary Get the Windows automatic logon configuration
+ */
+export const pcControlAutologonGet = async (
+    options?: RequestInit,
+): Promise<PCControlAutologonInfo> => {
+    return customFetch<PCControlAutologonInfo>(getPcControlAutologonGetUrl(), {
+        ...options,
+        method: 'GET',
+    });
+};
+
+export const getPcControlFirewallUrl = (params?: PcControlFirewallParams) => {
+    const normalizedParams = new URLSearchParams();
+
+    Object.entries(params || {}).forEach(([key, value]) => {
+        if (value !== undefined) {
+            normalizedParams.append(key, value === null ? 'null' : String(value));
+        }
+    });
+
+    const stringifiedParams = normalizedParams.toString();
+
+    return stringifiedParams.length > 0
+        ? `control/pccontrol/firewall?${stringifiedParams}`
+        : `control/pccontrol/firewall`;
+};
+
+/**
+ * Returns the read-only snapshot of Windows Firewall rules.  Results are cached for one minute unless the refresh parameter is set.
+ * @summary List Windows Firewall rules (read-only)
+ */
+export const pcControlFirewall = async (
+    params?: PcControlFirewallParams,
+    options?: RequestInit,
+): Promise<PCControlFirewallInventory> => {
+    return customFetch<PCControlFirewallInventory>(getPcControlFirewallUrl(params), {
+        ...options,
+        method: 'GET',
+    });
+};
+
+export const getPcControlFirewallApplyUrl = () => {
+    return `control/pccontrol/firewall/apply`;
+};
+
+export const pcControlFirewallApply = async (
+    change: PCControlFirewallRuleChange,
+    options?: RequestInit,
+): Promise<{ ok?: boolean }> => {
+    return customFetch<{ ok?: boolean }>(getPcControlFirewallApplyUrl(), {
+        ...options,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...options?.headers },
+        body: JSON.stringify(change),
+    });
+};
+
+export const getPcControlAutologonSetUrl = () => {
+    return `control/pccontrol/autologon/update`;
+};
+
+/**
+ * Enabling requires the account username and password; the password is write-only and is stored in the Winlogon registry key exactly like the standard Windows autologon does.  Disabling clears the stored password.
+ * @summary Configure or disable Windows automatic logon
+ */
+export const pcControlAutologonSet = async (
+    pCControlAutologonConfig: PCControlAutologonConfig,
+    options?: RequestInit,
+): Promise<PCControlAutologonInfo> => {
+    return customFetch<PCControlAutologonInfo>(getPcControlAutologonSetUrl(), {
+        ...options,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...options?.headers },
+        body: JSON.stringify(pCControlAutologonConfig),
+    });
+};
+
+export const getPcControlNotificationTestUrl = () => {
+    return `control/pccontrol/notifications/test`;
+};
+
+/**
+ * Renders the configured warning template with the live timer values (or sample values when no timer is running) and shows it in every active session of the controlled users through WTSSendMessage. Works regardless of dry-run so the operator can validate the end-to-end pipeline before enforcement goes live.
+ * @summary Send a test session notification
+ */
+export const pcControlNotificationTest = async (
+    options?: RequestInit,
+): Promise<PcControlNotificationTest200> => {
+    return customFetch<PcControlNotificationTest200>(getPcControlNotificationTestUrl(), {
+        ...options,
+        method: 'POST',
+    });
+};
+
+export const getPcControlSessionsUrl = () => {
+    return `control/pccontrol/sessions`;
+};
+
+/**
+ * Returns the current Windows Terminal Services sessions so the operator can pick the target of a custom session message.
+ * @summary List active Windows sessions
+ */
+export const pcControlSessions = async (
+    options?: RequestInit,
+): Promise<PcControlSessions200Item[]> => {
+    return customFetch<PcControlSessions200Item[]>(getPcControlSessionsUrl(), {
+        ...options,
+        method: 'GET',
+    });
+};
+
+export const getPcControlNotificationSendUrl = () => {
+    return `control/pccontrol/notifications/send`;
+};
+
+/**
+ * Shows an operator-written message box inside the chosen Windows session through WTSSendMessage, regardless of dry-run mode.
+ * @summary Send a custom message into a Windows session
+ */
+export const pcControlNotificationSend = async (
+    pcControlNotificationSendBody: PcControlNotificationSendBody,
+    options?: RequestInit,
+): Promise<PcControlNotificationSend200> => {
+    return customFetch<PcControlNotificationSend200>(getPcControlNotificationSendUrl(), {
+        ...options,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...options?.headers },
+        body: JSON.stringify(pcControlNotificationSendBody),
+    });
+};
+
+export const getUsersListUrl = () => {
+    return `control/users/list`;
+};
+
+/**
+ * Lists the legacy web interface logins without password hashes.  For each login the response reports whether it currently resolves to a Windows-backed sign-in and whether the legacy password is effective.
+ * @summary List legacy web users
+ */
+export const usersList = async (options?: RequestInit): Promise<WebUsersListResponse> => {
+    return customFetch<WebUsersListResponse>(getUsersListUrl(), {
+        ...options,
+        method: 'GET',
+    });
+};
+
+export const getUsersUpdatePasswordUrl = () => {
+    return `control/users/password`;
+};
+
+/**
+ * Replaces the legacy bcrypt password of an existing web user and persists the configuration file.  Existing sessions are left intact.
+ * @summary Change the legacy password of a web user
+ */
+export const usersUpdatePassword = async (
+    webUserPasswordUpdate: WebUserPasswordUpdate,
+    options?: RequestInit,
+): Promise<void> => {
+    return customFetch<void>(getUsersUpdatePasswordUrl(), {
+        ...options,
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', ...options?.headers },
+        body: JSON.stringify(webUserPasswordUpdate),
+    });
+};
+
+export const getPcControlAuditUrl = (params?: PcControlAuditParams) => {
+    const normalizedParams = new URLSearchParams();
+
+    Object.entries(params || {}).forEach(([key, value]) => {
+        if (value !== undefined) {
+            normalizedParams.append(key, value === null ? 'null' : String(value));
+        }
+    });
+
+    const stringifiedParams = normalizedParams.toString();
+
+    return stringifiedParams.length > 0
+        ? `control/pccontrol/audit?${stringifiedParams}`
+        : `control/pccontrol/audit`;
+};
+
+/**
+ * @summary Get PC Control audit events
+ */
+export const pcControlAudit = async (
+    params?: PcControlAuditParams,
+    options?: RequestInit,
+): Promise<PCControlAuditEvent[]> => {
+    return customFetch<PCControlAuditEvent[]>(getPcControlAuditUrl(params), {
+        ...options,
+        method: 'GET',
+    });
+};
+
+export const getPcControlWatchdogRepairUrl = () => {
+    return `control/pccontrol/watchdog/repair`;
+};
+
+/**
+ * @summary Force scheduled task repair
+ */
+export const pcControlWatchdogRepair = async (options?: RequestInit): Promise<PCControlStatus> => {
+    return customFetch<PCControlStatus>(getPcControlWatchdogRepairUrl(), {
+        ...options,
+        method: 'POST',
+    });
+};
+
+export const getPcControlPowerActionUrl = () => {
+    return `control/pccontrol/power`;
+};
+
+/**
+ * Executes a manual power action (shutdown, reboot, logoff, hibernate, reboot with application restart, reboot to the recovery menu, or abort of a pending shutdown).  While the power safety latch is engaged the action is only recorded in the audit log.  The abort action always executes regardless of the latch.
+ * @summary Execute or simulate a manual power action
+ */
+export const pcControlPowerAction = async (
+    pCControlPowerActionRequest: PCControlPowerActionRequest,
+    options?: RequestInit,
+): Promise<PCControlPowerActionResult> => {
+    return customFetch<PCControlPowerActionResult>(getPcControlPowerActionUrl(), {
+        ...options,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...options?.headers },
+        body: JSON.stringify(pCControlPowerActionRequest),
+    });
+};
+
+export const getPcControlPowerSafetyUrl = () => {
+    return `control/pccontrol/power/safety`;
+};
+
+/**
+ * Disarming is one-shot: the latch is consumed by the next power action attempt and automatically re-engages.  A service restart always re-engages the safety.
+ * @summary Toggle the manual power action safety latch
+ */
+export const pcControlPowerSafety = async (
+    pCControlPowerSafetyRequest: PCControlPowerSafetyRequest,
+    options?: RequestInit,
+): Promise<PCControlPowerSafetyState> => {
+    return customFetch<PCControlPowerSafetyState>(getPcControlPowerSafetyUrl(), {
+        ...options,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...options?.headers },
+        body: JSON.stringify(pCControlPowerSafetyRequest),
     });
 };

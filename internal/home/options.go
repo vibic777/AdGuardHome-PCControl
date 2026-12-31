@@ -73,6 +73,11 @@ type options struct {
 	// noPermCheck disables checking and migration of permissions for the
 	// security-sensitive files.
 	noPermCheck bool
+
+	// pcControlWatchdog executes one PC Control watchdog repair pass and exits.
+	// This mode is intentionally hidden from normal use; it is invoked by the
+	// AdGuardHomeWatchdog scheduled task.
+	pcControlWatchdog bool
 }
 
 // initCmdLineOpts completes initialization of the global command-line option
@@ -179,6 +184,14 @@ var cmdLineOpts = []cmdLineOpt{{
 	serialize:       func(o options) (val string, ok bool) { return o.pidFile, o.pidFile != "" },
 	description:     "Path to a file where PID is stored.",
 	longName:        "pidfile",
+	shortName:       "",
+}, {
+	updateWithValue: nil,
+	updateNoValue:   func(o options) (options, error) { o.pcControlWatchdog = true; return o, nil },
+	effect:          nil,
+	serialize:       func(o options) (val string, ok bool) { return "", false },
+	description:     "Run one PC Control watchdog repair pass and exit.",
+	longName:        "pccontrol-watchdog",
 	shortName:       "",
 }, {
 	updateWithValue: nil,

@@ -8,7 +8,7 @@ import s from './Tabs.module.pcss';
 type TabItem = {
     id: string;
     label: string;
-    content: JSX.Element;
+    content: JSX.Element | (() => JSX.Element);
     icon?: IconType;
 };
 
@@ -39,9 +39,10 @@ export const Tabs = (props: Props) => {
         props.onTabChange?.(tabId);
     };
 
-    const activeTabContent = createMemo(
-        () => props.tabs.find((tab) => tab.id === activeTab())?.content,
-    );
+    const activeTabContent = createMemo(() => {
+        const content = props.tabs.find((tab) => tab.id === activeTab())?.content;
+        return typeof content === 'function' ? content() : content;
+    });
 
     return (
         <div

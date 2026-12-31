@@ -33,6 +33,7 @@ import (
 	"github.com/AdguardTeam/AdGuardHome/internal/filtering"
 	"github.com/AdguardTeam/AdGuardHome/internal/filtering/hashprefix"
 	"github.com/AdguardTeam/AdGuardHome/internal/filtering/safesearch"
+	"github.com/AdguardTeam/AdGuardHome/internal/pccontrol"
 	"github.com/AdguardTeam/AdGuardHome/internal/permcheck"
 	"github.com/AdguardTeam/AdGuardHome/internal/querylog"
 	"github.com/AdguardTeam/AdGuardHome/internal/stats"
@@ -114,6 +115,18 @@ func Main(clientBuildFS fs.FS) {
 	baseLogger.DebugContext(ctx, "current working directory", "path", workDir)
 	if opts.runningAsService {
 		baseLogger.InfoContext(ctx, "adguard home is running as a service")
+	}
+
+	if opts.pcControlWatchdog {
+		err = pccontrol.RunWatchdogOnce(ctx, workDir)
+		if err != nil {
+			baseLogger.ErrorContext(ctx, "pccontrol watchdog failed", slogutil.KeyError, err)
+			os.Exit(osutil.ExitCodeFailure)
+		}
+
+		baseLogger.InfoContext(ctx, "pccontrol watchdog repair pass completed")
+
+		return
 	}
 
 	var glTokenFileRoot *os.Root
@@ -693,6 +706,10 @@ type webConfig struct {
 
 	// isFirstRun defines if current run is the first run.
 	isFirstRun bool
+
+	// pcControl is the optional PC Control service. It may be nil when its
+	// initialization failed; DNS must still work in that case.
+	pcControl *pccontrol.Service
 }
 
 // newWeb initializes the web module.  conf must not be nil.
@@ -745,6 +762,7 @@ func newWeb(ctx context.Context, conf *webConfig) (web *webAPI, err error) {
 		disableUpdate:    disableUpdate,
 		runningAsService: conf.opts.runningAsService,
 		serveHTTP3:       config.DNS.ServeHTTP3,
+		pcControl:        conf.pcControl,
 	}
 
 	web = newWebAPI(ctx, webConf)
@@ -876,7 +894,9 @@ func run(
 		errors.Annotate(err, "creating dns data dir at %q: %w", dataDirPath),
 	)
 
-	auth, err := initUsers(ctx, baseLogger, workDir, opts.glinetMode, glTokenFileRoot)
+	pcControlService := initPCControl(ctx, baseLogger, workDir)
+
+	auth, err := initUsers(ctx, baseLogger, workDir, opts.glinetMode, glTokenFileRoot, pcControlService)
 	fatalOnError(ctx, baseLogger, err)
 
 	confModifier.setAuth(auth)
@@ -897,6 +917,7 @@ func run(
 		pidFilePath:    pidFilePath,
 		isCustomUpdURL: isCustomURL,
 		isFirstRun:     isFirstRun,
+		pcControl:      pcControlService,
 	}
 
 	web, err := newWeb(ctx, conf)
@@ -1129,6 +1150,7 @@ func initUsers(
 	workDir string,
 	isGLiNet bool,
 	glTokenRoot *os.Root,
+	pcControlService *pccontrol.Service,
 ) (auth *auth, err error) {
 	var rateLimiter loginRateLimiter
 	if config.AuthAttempts > 0 && config.AuthBlockMin > 0 {
@@ -1139,16 +1161,34 @@ func initUsers(
 		rateLimiter = emptyRateLimiter{}
 	}
 
+	var windowsAuthConf pccontrol.WindowsAuthConfig
+	var windowsAuthConfigFunc func() pccontrol.WindowsAuthConfig
+	if pcControlService != nil {
+		windowsAuthConfigFunc = pcControlService.WindowsAuthConfig
+		windowsAuthConf = pcControlService.WindowsAuthConfig()
+	} else {
+		var pcErr error
+		windowsAuthConf, pcErr = loadWindowsAuthConfigFile(pccontrol.DefaultConfigPath(workDir))
+		if pcErr != nil {
+			// A malformed optional PC Control configuration must not disable DNS,
+			// but it also must not silently re-open legacy authentication.
+			baseLogger.ErrorContext(ctx, "loading pccontrol config for auth", slogutil.KeyError, pcErr)
+		}
+	}
+
 	dataDirPath := filepath.Join(workDir, dataDir)
 	auth, err = newAuth(ctx, &authConfig{
-		baseLogger:      baseLogger,
-		rateLimiter:     rateLimiter,
-		trustedProxies:  netutil.SliceSubnetSet(netutil.UnembedPrefixes(config.DNS.TrustedProxies)),
-		dbFilename:      filepath.Join(dataDirPath, sessionsDBName),
-		users:           config.Users.ToInternal(),
-		sessionTTL:      time.Duration(config.HTTPConfig.SessionTTL),
-		isGLiNet:        isGLiNet,
-		gliNetTokenRoot: glTokenRoot,
+		baseLogger:            baseLogger,
+		rateLimiter:           rateLimiter,
+		trustedProxies:        netutil.SliceSubnetSet(netutil.UnembedPrefixes(config.DNS.TrustedProxies)),
+		dbFilename:            filepath.Join(dataDirPath, sessionsDBName),
+		users:                 config.Users.ToInternal(),
+		sessionTTL:            time.Duration(config.HTTPConfig.SessionTTL),
+		isGLiNet:              isGLiNet,
+		gliNetTokenRoot:       glTokenRoot,
+		windowsAuth:           windowsAuthConf,
+		windowsAuthConfigFunc: windowsAuthConfigFunc,
+		windowsAuthenticator:  pccontrol.NewWindowsAuthenticator(),
 	})
 	if err != nil {
 		return nil, fmt.Errorf("initializing auth module: %w", err)

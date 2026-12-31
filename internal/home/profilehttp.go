@@ -22,7 +22,7 @@ func (web *webAPI) handleGetProfile(w http.ResponseWriter, r *http.Request) {
 
 	var name string
 
-	if !web.auth.isGLiNet && !web.auth.isUserless {
+	if !web.auth.isGLiNet && !web.auth.userless() {
 		u, ok := webUserFromContext(ctx)
 		if !ok {
 			w.WriteHeader(http.StatusUnauthorized)

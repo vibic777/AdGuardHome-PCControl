@@ -133,6 +133,17 @@ export const Menu = (props: Props) => {
                 </div>
                 <div class={cn(s.menuLinkWrapper)}>
                     <Link
+                        class={cn(s.menuLink, { [s.activeLink]: isActive(Paths.PCControl) })}
+                        to={RoutePath.PCControl}
+                    >
+                        <Icon class={s.linkIcon} icon="windows" />
+                        <span class={theme.common.textOverflow}>
+                            {intl.getMessage('pccontrol_title')}
+                        </span>
+                    </Link>
+                </div>
+                <div class={cn(s.menuLinkWrapper)}>
+                    <Link
                         class={cn(s.menuLink, { [s.activeLink]: isActive(Paths.Guide) })}
                         to={RoutePath.Guide}
                     >
