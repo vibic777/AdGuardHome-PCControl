@@ -11,8 +11,17 @@ vi.mock('panel/common/intl', async () =>
 vi.mock('panel/stores/pccontrol', () => ({
     pcControlState: {
         actionProcessing: false,
+        accounts: [],
+        users: [],
+        autologon: null,
     },
     savePCControlUser: vi.fn(),
+    refreshPCControlAccounts: vi.fn(),
+    refreshPCControlUsers: vi.fn(),
+    refreshPCControlAutologon: vi.fn(),
+    refreshPCControlInstalledApps: vi.fn(),
+    refreshPCControlProcesses: vi.fn(),
+    setPCControlAutologon: vi.fn(),
 }));
 
 describe('UserPolicyDialog', () => {

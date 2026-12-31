@@ -31,6 +31,9 @@ describe('normalizePCControlConfig', () => {
                 allow_mutation: false,
                 require_ip_confirmation: true,
             },
+            firewall: {
+                allow_mutation: false,
+            },
             notifications: {
                 enabled: true,
                 login_template: DEFAULT_LOGIN_NOTIFICATION_TEMPLATE,

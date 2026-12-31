@@ -18,6 +18,7 @@ import {
     userPolicyFormValues,
 } from 'panel/components/PCControl/helpers';
 import { effectiveFontScale, effectiveWideLayout } from 'panel/components/PCControl/layoutMode';
+import { DEFAULT_SHUTDOWN_COMMENT_TEMPLATE } from 'panel/components/PCControl/helpers';
 
 describe('PC Control helpers', () => {
     it('builds a user policy with defaults generated from username', () => {
@@ -35,6 +36,7 @@ describe('PC Control helpers', () => {
             blocked: false,
             username: 'CHILDPC\\user',
             enabled: true,
+            autologon_managed: false,
             login_limit: {
                 count: 0,
                 period: 'day',
@@ -46,7 +48,7 @@ describe('PC Control helpers', () => {
             shutdown: {
                 enabled: true,
                 minutes: 65,
-                comment: '',
+                comment: DEFAULT_SHUTDOWN_COMMENT_TEMPLATE,
             },
             exhausted_action: 'shutdown',
             exhausted_grace_minutes: 5,

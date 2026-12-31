@@ -10,6 +10,7 @@ vi.mock('panel/common/intl', async () =>
 
 const mocks = vi.hoisted(() => ({
     refreshPCControlInstalledApps: vi.fn(),
+    refreshPCControlProcesses: vi.fn(),
 }));
 
 vi.mock('panel/stores/pccontrol', () => ({
@@ -42,6 +43,7 @@ vi.mock('panel/stores/pccontrol', () => ({
         ],
     },
     refreshPCControlInstalledApps: mocks.refreshPCControlInstalledApps,
+    refreshPCControlProcesses: mocks.refreshPCControlProcesses,
 }));
 
 describe('ApplicationPolicyDialog', () => {

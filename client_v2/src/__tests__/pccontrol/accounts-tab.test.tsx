@@ -40,6 +40,8 @@ vi.mock('panel/stores/pccontrol', () => ({
     refreshPCControlAutologon: vi.fn(),
     setPCControlAutologon: vi.fn(),
     refreshPCControlAccounts: vi.fn(),
+    refreshPCControlGroups: vi.fn(),
+    setPCControlOneShotAutologon: vi.fn(),
     setPCControlAccountEnabled: vi.fn(),
     setPCControlAccountPassword: vi.fn(),
 }));
@@ -61,11 +63,15 @@ describe('AccountsTab', () => {
     it('shows the windows auth state cards', () => {
         render(() => <AccountsTab />);
 
-        expect(screen.getByText(copyInDom('pccontrol_accounts_windows_auth'))).toBeInTheDocument();
-        expect(screen.getByText(copyInDom('pccontrol_accounts_admin_only'))).toBeInTheDocument();
         expect(
-            screen.getByText(copyInDom('pccontrol_accounts_allow_fallback')),
-        ).toBeInTheDocument();
+            screen.getAllByText(copyInDom('pccontrol_accounts_windows_auth')).length,
+        ).toBeGreaterThan(0);
+        expect(
+            screen.getAllByText(copyInDom('pccontrol_accounts_admin_only')).length,
+        ).toBeGreaterThan(0);
+        expect(
+            screen.getAllByText(copyInDom('pccontrol_accounts_allow_fallback')).length,
+        ).toBeGreaterThan(0);
     });
 
     it('rejects mismatched passwords before calling the store', async () => {

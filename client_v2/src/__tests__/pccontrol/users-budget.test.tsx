@@ -73,6 +73,7 @@ vi.mock('panel/stores/pccontrol', () => ({
     savePCControlUser: vi.fn(),
     grantPCControlTime,
     refreshPCControlUsers: vi.fn(),
+    refreshPCControlAutologon: vi.fn(),
 }));
 
 describe('UsersTab time budget', () => {

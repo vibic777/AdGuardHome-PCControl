@@ -8,17 +8,20 @@ vi.mock('panel/common/intl', async () =>
     (await import('panel/__tests__/helpers/copy')).createIntlMock(),
 );
 
-const { setPCControlAccountEnabled, setPCControlAccountPassword, refreshPCControlAccounts } =
+const { setPCControlAccountEnabled, setPCControlAccountPassword, refreshPCControlAccounts, refreshPCControlGroups } =
     vi.hoisted(() => ({
         setPCControlAccountEnabled: vi.fn().mockResolvedValue(true),
         setPCControlAccountPassword: vi.fn().mockResolvedValue(true),
         refreshPCControlAccounts: vi.fn().mockResolvedValue(undefined),
+        refreshPCControlGroups: vi.fn().mockResolvedValue(undefined),
     }));
 
 const { state } = vi.hoisted(() => ({
     state: {
         actionProcessing: false,
         accountsLoading: false,
+        groups: [],
+        groupsLoaded: true,
         accounts: [
             { name: 'sadmin', full_name: 'Admin', enabled: true, is_admin: true },
             { name: 'user', full_name: '', enabled: true, is_admin: false },
@@ -32,6 +35,7 @@ vi.mock('panel/stores/pccontrol', () => ({
         return state;
     },
     refreshPCControlAccounts,
+    refreshPCControlGroups,
     setPCControlAccountEnabled,
     setPCControlAccountPassword,
 }));
