@@ -31,6 +31,33 @@ branch on top of the upstream `v1.0.3` release.  The module consists of:
 | **Notifications** | Send/test notifications to the managed machine. |
 | **Audit** | Audit log of management actions with actor attribution. |
 
+## Screenshots
+
+**Overview** — runtime status of the control engine, computer on/off time,
+processes of controlled users:
+
+![PC Control overview](docs/pccontrol/overview.png)
+
+**Users** — controlled Windows accounts, sign-in limits and time budgets:
+
+![Controlled users](docs/pccontrol/users.png)
+
+**Applications** — allow/deny/limit rules and observed processes:
+
+![Application control](docs/pccontrol/applications.png)
+
+**Power** — shutdown/restart actions behind the one-shot safety latch:
+
+![Power actions](docs/pccontrol/power.png)
+
+**Accounts** — sign-in methods and Windows automatic logon:
+
+![Sign-in methods](docs/pccontrol/accounts.png)
+
+**Audit** — every management action is logged with actor attribution:
+
+![Audit log](docs/pccontrol/audit.png)
+
 ## Platform support
 
 PC Control targets **Windows hosts** (it is designed to run on the machine
@@ -83,6 +110,34 @@ Upstream-проект не изменён; весь код живёт в вет�
 - таймеры питания (выключение/перезагрузка/выход), отмена, защитные опции;
 - уведомления на управляемую машину;
 - аудит действий управления с указанием актора.
+
+## Скриншоты
+
+**Обзор** — состояние движка контроля, время работы компьютера,
+процессы контролируемых пользователей:
+
+![Обзор PC Control](docs/pccontrol/overview.png)
+
+**Пользователи** — контролируемые учётные записи Windows, лимиты входов
+и бюджеты времени:
+
+![Контролируемые пользователи](docs/pccontrol/users.png)
+
+**Приложения** — правила разрешить/запретить/ограничить и наблюдаемые процессы:
+
+![Контроль приложений](docs/pccontrol/applications.png)
+
+**Питание** — выключение/перезагрузка через одноразовую защитную защёлку:
+
+![Управление питанием](docs/pccontrol/power.png)
+
+**Учётные записи** — методы входа и автоматический вход Windows:
+
+![Методы входа](docs/pccontrol/accounts.png)
+
+**Аудит** — каждое управляющее действие журналируется с указанием автора:
+
+![Журнал аудита](docs/pccontrol/audit.png)
 
 ## Поддержка платформ
 
